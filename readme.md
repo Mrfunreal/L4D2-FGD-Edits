@@ -1,4 +1,4 @@
-This project modifies the entire FGD of L4D2 to improve the mapping experience.<br>
+This project modifies the entire FGD of L4D2 to improve mapping by various means.<br>
 It also adds tool textures to differentiate all brush entities you want to use.<br>
 Includes Hammer++ and Tools++ additions, which have also been modified for even better QOL.<br>
 
