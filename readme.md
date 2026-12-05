@@ -19,9 +19,8 @@ You must change the default entity from info_survivor_position to info_player_st
 Swapping from any entity with a model to an entity that now got a helper model -when it previously did not have one- can cause crashes.
 
 ### Install
-1. Download the latest release's "Source Code" into ```Steam\steamapps\common\Left 4 Dead 2\bin```
-2. Create a folder named L4D2-FGD-Edits, unpack the contents of the zip into that folder.<br>
-   (Hammer_vpk, Detailtype_helper, Left4dead2_ADDON.fgd, Visgroups.fgd)
+1. Download the latest release's "L4D2-FGD-Edits.7z" into ```Steam\steamapps\common\Left 4 Dead 2\bin```
+2. Unpack the 7zip archive.
 4. You should end up with the directory ```Steam\steamapps\common\Left 4 Dead 2\bin\L4D2-FGD-Edits```<br>
 5. In hammer click on **Tools - Options**
 6. In the "Game Configuration" tab, look for the "Game Data Files" box use **ONLY** the left4dead2_ADDON.fgd.<br>
