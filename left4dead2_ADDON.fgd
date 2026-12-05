@@ -1,54 +1,46 @@
 //	This FGD is the entirety of the Base.fgd and the left4dead2.fgd combined and modified.
 //	Leftover Css/Hl2 entities are removed because L4D2 doesn't have them.
-//	Obsolete entities that still exist but shouldn't be used are altered, but still exist.
+//	Obsolete entities that still exist but shouldn't be used, are altered but still exist.
+
 @mapsize(-16384, 16384)
 @include "Visgroups.fgd" //More auto visgroups
-
-
-
 
 // Excludes all these folders from the material browser. 
 @MaterialExclusion
 [
-    // Names of the sub-directories we don't want to load materials from
-    "debug"
-    "engine"		
-    "hud"			
-    "vgui"			
-	"voice"			//vgui speech bubbles
-	"console"		//Background textures
-	"sblitz" 		//Suicide Blitz helicopter model textures, not in the models folder. therefore it will be listed here.
-	"particle"		//There's no way to load particles by VMT, so this is useless
-	"dons_decals"	//These are just "inside joke" and "shoutout" decals for Cold Stream.Nobody needs this shit.
+	// Names of the sub-directories we don't want to load materials from
+	"lostcoast/models"	
+	"debug"				
+	"engine"			
+	"hud"				
+	"vgui"				
+	"voice"				//vgui speech bubbles
+	"console"			//Background textures
+	"sblitz" 			//Suicide Blitz helicopter model textures, not in the models folder. therefore it will be listed here.
+	"particle"			//There's no way to load particles by VMT, so this is useless
+	"dons_decals"		//These are just "inside joke" and "shoutout" decals for Cold Stream. Nobody needs this shit.
+	"tumtara/models"	// i personally need these...
+	"tumtara/hud"		// i personally need these...
 ]
 
 
 
+//-------------------------------------------------------------------------
+// Warnings
+//-------------------------------------------------------------------------
+@BaseClass = WarnInputRequired		[	WarnInputRequired(string) Readonly	: "- - Warning: Requires Input! - -"	: ""	: "Spawning this entity alone won't be enough. You will need another entity to fire an input to make it work." ]
+@BaseClass = WarnBBox				[	WarnBBox(string) readonly			: "- - Warning: Uses BBOX! - -"			: ""	: "This entities effect is based on the Bounding Box of the brush. If you want this to be diagonal, you need to create multiple copies of this, aligned diagonally!" ]
+@BaseClass = obsolete				[	obsolete(string) readonly			: "This Is Obsolete"					:		: "This entity is obsolete in L4D2 and does nothing or is broken."			]
 //-------------------------------------------------------------------------
 // New Base Classes
 //-------------------------------------------------------------------------
+@BaseClass = Modelscale				[	Modelscale(string)					: "Model Scale (Dev Tool)"				: "1"			: "This changes the render size of the model in HAMMER ONLY. For when you want to rescale a model and need to know by how much." ]
+@BaseClass = HelperName				[	HelperName(string) report			: "Helper Name"							: ""			: "Some entities, like Light entities will immediately act different when they're given a 'Targetname'. So this is a hammer internal helper name that has no use, cannot be used for I/O either. It's only useful for when using 'Entity Report' to find all entities with the same Helper Name." ]
+@BaseClass = ColorCoding			[	rendercolor(color255)				: "Color Coding (Hammer++)"				: "255 255 255"	: "Lets you visually group thingy by color. Examples: All soundscapes of the same sound could be the same color, Or all high detail cubemaps could be tinted green..." ]
+@BaseClass = thinkfunction			[	thinkfunction(string)				: "Script think function"				: ""			: "Name of a function in this entity's script scope which will be called automatically."			]
+@BaseClass = Classname				[	Classname(string)					: "Classname"							: ""			: "Classname given to the entity."			]
+@BaseClass = lightingorigin_base	[	lightingorigin(target_destination)	: "Lighting Origin"						: ""			: "Select an entity 'info_target' to sample lights from, instead the prop's own lighting origin. Light direction is based off this target entity as well."	]
 
-@BaseClass = Modelscale
-[ 
-			 Modelscale(string) : "Model Scale (Dev Tool)" : "1" : "This changes the render size of the model in HAMMER ONLY. For when you want to rescale a model and need to know by how much."
-//	disabled the modelscale input. L4D2 doesn't work well with scaling props. You could edit vbsp to kind-of allow it thought.
-//	since this has no real use at all, i just delete it cause its useless in most applications.
-//	input SetModelScale(string) : "Takes two values separated by a space. The first is the target model scale. The second value is the number of seconds the change in scale will be spread over."
-
-]
-@BaseClass = HelperName
-[ 
-	HelperName(string) report : "Helper Name" : "" : "Some entities, like Light entities will immediately act different when they're given a 'Targetname'. So this is a hammer internal helper name that has no use, cannot be used for I/O either. It's only useful for when using 'Entity Report' to find all entities with the same Helper Name."
-]
-@BaseClass = ColorCoding
-[ 
-	rendercolor(color255)	: "Color Coding (Hammer++)" : "255 255 255" : "Lets you visually group thingy by color. Examples: All soundscapes of the same sound could be the same color, Or all high detail cubemaps could be tinted green..."
-]
-
-@BaseClass = Classname
-[ 
-	Classname(string) : "Classname" : "" : "Classname given to the entity."
-]
 @BaseClass = LagCompensate
 [ 
 	LagCompensate(choices) : "Lag Compensation" : 0 : "Set to Yes to lag compensate this prop, should be use very sparingly!" =
@@ -56,18 +48,6 @@
 		0 : "No"
 		1 : "Yes"
 	]
-]
-@BaseClass = thinkfunction
-[ 
-	thinkfunction(string) : "Script think function" : "" : "Name of a function in this entity's script scope which will be called automatically."
-]
-@BaseClass = WarnBBox
-[ 
-	WarnBBox(string) readonly : "Warning: Uses BBOX!" : "" : "This entity works based entirely on its Bounding Box! Diagonal walls will always be ignored, as it will take the furthest out corners of the diagonal walls and create one huge box around all of it. That box will be your brush entity. If you need a large diagonal brush, you must create multiple small square entities aligned diagonally."
-]
-@BaseClass = obsolete 
-[ 
-	obsolete(string) readonly : "This Is Obsolete" : : "This entity is obsolete in L4D2 and does nothing or is broken."
 ]
 @BaseClass = BaseDamageTypeNew
 [ 
@@ -124,19 +104,16 @@
 
 @BaseClass = FadeDistBase 
 [
-	fademindist(float) : "Start Fade Dist" 			: -1	:	"Distance at which the entity starts to fade (<0 = subtract from fademaxdist)."
-	fademaxdist(float) : "End Fade Dist"			: 0		:	"Distance at which the entity is invisible (0 = don't fade out)."
+	fademindist(float)	: "Start Fade Dist"	: -1	:	"Distance at which the entity starts to fade (<0 = subtract from fademaxdist)."
+	fademaxdist(float)	: "End Fade Dist"	: 0		:	"Distance at which the entity is invisible (0 = don't fade out)."
 
-	fadescale(float) : "Fade Scale"					: 1		:	"If you specify a fade in the worldspawn, or if the engine is running under low end/medium end/XBox360," +
-																" then the engine will forcibly fade out props even if fademindist/fademaxdist isn't specified." +
-																" This scale factor gives you some control over the fade. Using 0 here turns off the forcible fades." +
-																" Numbers smaller than 1 cause the prop to fade out at further distances, and greater than 1 cause it to fade out at closer distances."
+	fadescale(float)	: "Fade Scale"		: 1		:	"If you specify a fade in the worldspawn, or if the engine is running under low end/medium end/XBox360," +
+													" then the engine will forcibly fade out props even if fademindist/fademaxdist isn't specified." +
+													" This scale factor gives you some control over the fade. Using 0 here turns off the forcible fades." +
+													" Numbers smaller than 1 cause the prop to fade out at further distances, and greater than 1 cause it to fade out at closer distances."
 ]
 
-@BaseClass = lightingorigin_base
-[ 
-	lightingorigin(target_destination) : "Lighting Origin" : "" : "Select an entity 'info_target' to sample lights from, instead the prop's own lighting origin. Light direction is based off this target entity as well."
-]
+
 //-------------------------------------------------------------------------
 // Old Base Classes
 //-------------------------------------------------------------------------
@@ -186,10 +163,10 @@
 
 @BaseClass = Targetname 
 [ 
-	targetname(target_source) : "Name" : : "The name that other entities refer to this entity by."
-	
-	vscripts(scriptlist) : "Script(s) to Autorun" : "" : "Name(s) of script files that are executed after all entities have spawned."
-	thinkfunction(string) : "Script think function" : "" : "Name of a function in this entity's script scope which will be called automatically."
+	targetname(target_source)	: "Name"					:		: "The name that other entities refer to this entity by."
+	vscripts(scriptlist)		: "Script(s) to Autorun"	:	""	: "Name(s) of script files that are executed after all entities have spawned."
+	thinkfunction(string)		: "Script think function"	:	""	: "Name of a function in this entity's script scope which will be called automatically."
+
 
 	// Inputs
 	input RunScriptFile(script) : "Execute a game script file from disk"
@@ -384,9 +361,10 @@
 	]
 ]
 
+// removed content, as its broken in l4d2. BUT it is still hooked up in case it is required.
 @BaseClass = Global 
 [ 
-	globalname(string) : "Global Entity Name" : "" : "Name by which this entity is linked to another entity in a different map. When the player transitions to a new map, entities in the new map with globalnames matching entities in the previous map will have the previous map's state copied over their state."
+//	globalname(string) : "Global Entity Name (BROKEN)" : "" : "Links entities between maps, but its broken in L4D2. Do not use. Only kept for people porting HL2 maps!"
 ]
 
 
@@ -559,7 +537,7 @@
 	pressuredelay(float) : "Pressure Delay" : 0 : "Delay, in seconds, after 'broken' by pressure before breaking apart (allows for sound to play before breaking apart)."
 ]
 
-@BaseClass base(Targetname, Angles, RenderFields, DamageFilter, ResponseContext, Shadow) color(0 200 200) = BaseNPC
+@BaseClass base(Angles, Targetname, RenderFields, DamageFilter, ResponseContext, Shadow) color(0 200 200) = BaseNPC
 [
 	target(target_destination) : "Target Path Corner" : : "If set, the name of a path corner entity that this NPC will walk to, after spawning."
 	squadname(String) : "Squad Name" : : "NPCs that are in the same squad (i.e. have matching squad names) will share information about enemies, and will take turns attacking and covering each other."
@@ -803,7 +781,7 @@
 	output OnStartTouch(void) : "Fired when an entity starts touching this trigger. The touching entity must pass this trigger's filters to cause this output to fire."
 ]
 
-@BaseClass base(Targetname, Parentname, Origin, EnableDisable, TriggerOnce) = Trigger
+@BaseClass base(Parentname, Targetname , Origin, EnableDisable, TriggerOnce) = Trigger
 [
 	output OnStartTouchAll(void) : "Fired when an entity starts touching this trigger, and no other entities are touching it. Only entities that passed this trigger's filters are considered."
 	output OnEndTouch(void) : "Fired when an entity stops touching this trigger. Only entities that passed this trigger's filters will cause this output to fire."
@@ -1062,8 +1040,8 @@
 	input	IncrementTextureIndex(void) : "Increments target brush's current texture frame by one."
 	input	SetTextureIndex(integer) : "Sets target brush's texture frame to the specified index."
 ]
-//	@PointClass base(Targetname, Angles) studioprop("models/editor/axis_helper_arrow_z.mdl") = env_splash : 
-@PointClass base(Targetname, Angles) = env_splash : 
+//	@PointClass base(Angles, Targetname) studioprop("models/editor/axis_helper_arrow_z.mdl") = env_splash : 
+@PointClass base(Angles, Targetname) = env_splash : 
 	"An entity that creates a splash effect at its origin. If the 'find water surface' spawnflag is set, it will instead trace down below itself to find the water surface on which to create splashes."
 [
 	scale(float) : "Scale of the splash" : "8.0"
@@ -1078,7 +1056,7 @@
 	]
 ]
 //  This has been disabled until it can be reimplemented, destroyed, or renamed - jdw
-//@PointClass base(Targetname, Parentname) size(-4 -4 -4, 4 4 4) = env_splash : 
+//@PointClass base(Parentname, Targetname ) size(-4 -4 -4, 4 4 4) = env_splash : 
 //	"Can be used to create either a spash effect or a stream of falling or spurting liquid." +
 //	"Will create a splash decal on the collided surface the same color as the liquid"
 //[
@@ -1121,7 +1099,7 @@
 ]
 
 //env_sun sprite
-@PointClass base(Targetname, Angles) iconsprite("editor/new/env_sun.vmt") = env_sun : 
+@PointClass base(Angles, Targetname) iconsprite("editor/new/env_sun.vmt") = env_sun : 
 	"An entity to control & draw a sun effect in the sky."
 [
 	target(target_destination) : "Viewer entity" : : "Name of an entity used to determine where the sun is in the skybox. The sun should be lined up on a line from this entity to the env_sun entity."
@@ -1194,7 +1172,7 @@
 	input SetFarBlurRadius(float) : "Set the blur radius (in pixels) to use at the far blur distance. Set to 0 to disable far blur."
 ]
 
-@PointClass base(Targetname, Parentname, Angles) color(255 128 0) studioprop("models/editor/axis_helper_arrow_X.mdl") = env_lightglow : 
+@PointClass base(Angles, Parentname, Targetname) color(255 128 0) studioprop("models/editor/axis_helper_arrow_X.mdl") = env_lightglow : 
 	"An entity that puts an additive glow in the world, mostly used over light sources."
 [
 	rendercolor(color255) : "Color (R G B)" : "255 255 255"
@@ -1215,7 +1193,7 @@
 	]
 ]
 
-@PointClass base(Parentname, Angles) color(255 255 255) = env_smokestack : 
+@PointClass base(Angles, Parentname) color(255 255 255) = env_smokestack : 
 	"An entity that spits out a constant stream of smoke. See particlezoo.vmf for sample usage. You can place up to two env_particlelight entities near the smoke stack to add ambient light to its particles."
 [
 	targetname(target_source) : "Name" : : "The name that other entities refer to this entity by."
@@ -1458,7 +1436,7 @@
 // A Vgui screen in 3D
 //-------------------------------------------------------------------------
 
-@BaseClass base(Targetname, Parentname, Angles) = vgui_screen_base
+@BaseClass base(Angles, Parentname, Targetname) = vgui_screen_base
 [
 	panelname(string) : "Panel Name"
 	overlaymaterial(string) : "Overlay Material" : "" : "Name of a material to overlay over the top of the VGUI screen. NOTE: This material must write Z for the VGUI screen to work."
@@ -1475,7 +1453,7 @@
 [
 ]
 
-@PointClass base(Targetname, Parentname, Angles ) studio("models/editor/axis_helper_thick_new.mdl") = vgui_slideshow_display : "Slideshow Display"
+@PointClass base(Angles, Parentname, Targetname ) studio("models/editor/axis_helper_thick_new.mdl") = vgui_slideshow_display : "Slideshow Display"
 [
 	displaytext(string) : "Display Text" : ""
 
@@ -1516,7 +1494,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles, RenderFxChoices, RenderFields, Studiomodel) studioprop() = func_orator : 
+@PointClass base(Angles, Parentname, Targetname, RenderFxChoices, RenderFields, Studiomodel) studioprop() = func_orator : 
 	"A very simple model entity that has animations and response rules."
 [
 	spawnflags(flags) =
@@ -1533,7 +1511,7 @@
 // Environmental effects
 //-------------------------------------------------------------------------
 
-@BaseClass base(Targetname, Parentname) = gibshooterbase
+@BaseClass base(Parentname, Targetname ) = gibshooterbase
 [
 	angles(string) : "Gib Direction (Pitch Yaw Roll)" : "0 0 0" : "The direction the gibs will fly."
 	m_iGibs(integer) : "Number of Gibs" : 3 : "Total number of gibs to shoot each time it's activated."
@@ -1554,7 +1532,7 @@
 	input Shoot(void) : "Force the gibshooter to create and shoot a gib."
 ]
 
-@PointClass base(Targetname, Parentname, RenderFxChoices) size(-4 -4 -4, 4 4 4) line(255 255 255, targetname, LightningStart, targetname, LightningEnd) = env_beam : 
+@PointClass base(Parentname, Targetname , RenderFxChoices) size(-4 -4 -4, 4 4 4) line(255 255 255, targetname, LightningStart, targetname, LightningEnd) = env_beam : 
 	"An entity that creates a visible beam between two points. The points can be attached to entities to make the beam move around."
 [
 	renderamt(integer) : "Brightness (1 - 255)" : 100
@@ -1618,7 +1596,7 @@
 	output OnTouchedByEntity(void) : "Fired when an entity touches the beam. Only fired if the entity passes the 'Touch Type' choice."
 ]
 
-@PointClass base(Targetname, Parentname) size(-4 -4 -4, 4 4 4) = env_beverage : 
+@PointClass base(Parentname, Targetname ) size(-4 -4 -4, 4 4 4) = env_beverage : 
 	"HL1 Legacy: Beverage Dispenser."
 [
 	health(integer) : "Capacity" : 10 : "Number of cans in the dispenser."
@@ -1636,7 +1614,7 @@
 	input Activate(void) : "Enable this dispenser."
 ]
 
-@SolidClass base(Targetname, Parentname, Angles) = env_embers : 
+@SolidClass base(Angles, Parentname, Targetname) = env_embers : 
 	"An entity used to create a volume in which to spawn fire embers." 
 [
 	particletype(choices) : "Ember type" : 0 =
@@ -1659,7 +1637,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname) size(-16 -16 -16, 16 16 16) color(255 0 0) = env_blood : 
+@PointClass base(Parentname, Targetname ) size(-16 -16 -16, 16 16 16) color(255 0 0) = env_blood : 
 	"An entity used to spawn blood effects." 
 [
 	spraydir(angle) : "Spray Direction (Pitch Yaw Roll)" : "0 0 0" : "The general direction that the blood should spray and the direction to trace to apply the decal."
@@ -1685,7 +1663,7 @@
 	input EmitBlood(void) : "Triggers the blood effect."
 ]
 
-@SolidClass base(Targetname, Parentname) = env_bubbles : 
+@SolidClass base(Parentname, Targetname ) = env_bubbles : 
 	"An entity used to create a volume in which to spawn bubbles." 
 [
 	density(integer) : "Bubble density" : 2
@@ -1705,7 +1683,7 @@
 	input SetCurrent(integer) : "Sets current speed in inches per second."
 ]
 
-@PointClass base(Targetname, Parentname) iconsprite("editor/env_explosion.vmt") = env_explosion : 
+@PointClass base(Parentname, Targetname ) iconsprite("editor/env_explosion.vmt") = env_explosion : 
 	"An entity that creates an explosion at its origin." 
 [
 	iMagnitude(Integer) : "Magnitude" : 100 : "The amount of damage done by the explosion."
@@ -1745,7 +1723,7 @@
 ]
 
 //env_smoketrail with sphere for spawnradius
-@PointClass base(Targetname, Parentname) color(200 50 0)  sphere(spawnradius) size(-8 -8 -8, 8 8 8) = env_smoketrail : 
+@PointClass base(Parentname, Targetname ) color(200 50 0)  sphere(spawnradius) size(-8 -8 -8, 8 8 8) = env_smoketrail : 
 	"An entity that creates a smoke trail." 
 [
 	opacity(float) : "Sprite Opacity" : "0.75" : "Opacity of the sprites (range from 0 - 1)."
@@ -1766,7 +1744,7 @@
 	smokesprite(sprite) : "Smoke Puff" : "sprites/whitepuff.spr"
 ]
 
-@PointClass base(Targetname, Parentname) sphere() sphere(inner_radius) iconsprite("editor/env_physexplosion.vmt") = env_physexplosion : 
+@PointClass base(Parentname, Targetname ) sphere() sphere(inner_radius) iconsprite("editor/env_physicssexplosion.vmt") = env_physicssexplosion : 
 	"An entity that creates an explosion at its origin. If the no-damage spawnflag is set, the explosion won't be visible, but will apply force to any physics objects within its radius."
 [
 	magnitude(string) : "Magnitude" : "100" : "Amount of physics force applied by the explosion."
@@ -1791,7 +1769,7 @@
 	output OnPushedPlayer(void) : "Fires when the player is pushed by the explosion."
 ]
 
-@PointClass base(Targetname, Parentname) line(255 255 255, targetname, directionentityname) iconsprite("editor/env_physexplosion.vmt") = env_physimpact : 
+@PointClass base(Parentname, Targetname ) line(255 255 255, targetname, directionentityname) iconsprite("editor/env_physicssexplosion.vmt") = env_physicssimpact : 
 	"An entity that will cause a physics impact on another entity."
 [
 	angles(string) : "Pitch Yaw Roll (Y Z X)" : "0 0 0" : "Direction to project the impact."
@@ -1815,7 +1793,7 @@
 
 
 //Adding classname, LagCompensate, to env_fire
-@PointClass base(Targetname, Parentname, EnableDisable, Classname, LagCompensate) iconsprite("editor/env_fire") color(0 180 0) = env_fire : 
+@PointClass base(Parentname, Targetname , EnableDisable, Classname, LagCompensate) iconsprite("editor/env_fire") color(0 180 0) = env_fire : 
 	"An entity that handles a single flame at its origin. The flame causes heat 'damage' to other env_fire entities around it, and will eventually ignite non-flaming env_fire entities nearby, causing the fire to spread."
 [
 	health(integer) : "Duration" : 30 : "Amount of time the fire will burn."
@@ -1851,7 +1829,7 @@
 	output OnExtinguished(void) : "Fires when the fire is fully extinguished."
 ]
 
-@PointClass base(Targetname, Parentname) iconsprite("editor/env_firesource") color(255 255 0) sphere(fireradius) = env_firesource : 
+@PointClass base(Parentname, Targetname ) iconsprite("editor/env_firesource") color(255 255 0) sphere(fireradius) = env_firesource : 
 	"An entity that provides heat to all nearby env_fire entities. Cannot be extinguished."
 [
 	spawnflags(flags) =
@@ -1867,7 +1845,7 @@
 	input Disable(void) : "Disable fire source."
 ]
 
-@PointClass base(Targetname, Parentname) size(-4 -4 -4, 4 4 4) color(255 255 0) sphere(fireradius) = env_firesensor : 
+@PointClass base(Parentname, Targetname ) size(-4 -4 -4, 4 4 4) color(255 255 0) sphere(fireradius) = env_firesensor : 
 	"An entity that detects changes in heat nearby."
 [
 	spawnflags(flags) =
@@ -1896,7 +1874,7 @@
 	input Ignite(void) : "Ignite the target entity."
 ]
 
-@PointClass base(Targetname, SystemLevelChoice, Angles) iconsprite("editor/fog_controller.vmt") color(255 255 255) = env_fog_controller : 
+@PointClass base(Angles, Targetname, SystemLevelChoice) iconsprite("editor/fog_controller.vmt") color(255 255 255) = env_fog_controller : 
 	"An entity that controls the fog and view distance in the map."
 [
 	// Inputs
@@ -1981,7 +1959,7 @@
 ]
 
 //env_steam with better understandable helper model
-@PointClass base(Targetname, Parentname, Angles) studioprop("models/editor/axis_helper_arrow_x.mdl") color(255 255 255) = env_steam : 
+@PointClass base(Angles, Parentname, Targetname) studioprop("models/editor/axis_helper_arrow_x.mdl") color(255 255 255) = env_steam : 
 	"An entity used to create a jet of steam."
 [
 	spawnflags(flags) =
@@ -2024,7 +2002,7 @@
 	input SpreadSpeed(integer) : "Sets the spread speed in units per second."
 ]
 
-@PointClass base(Targetname, Parentname, RenderFxChoices) size(-4 -4 -4, 4 4 4) line(255 255 255, targetname, LaserTarget) = env_laser : 
+@PointClass base(Parentname, Targetname , RenderFxChoices) size(-4 -4 -4, 4 4 4) line(255 255 255, targetname, LaserTarget) = env_laser : 
 	"An entity that creates a laser beam between itself and a given target."
 [
 	LaserTarget(target_destination) : "Target of Laser" : : "Name of entity, or entities, to strike at. The target is randomly chosen if there are multiple entities matching the given name."
@@ -2094,7 +2072,7 @@
 	input HideHudHint(void) : "Hides the hint message."
 ]
 
-@PointClass sphere() iconsprite("editor/env_shake.vmt") base(Targetname, Parentname) = env_shake : 
+@PointClass sphere() iconsprite("editor/env_shake.vmt") base(Parentname, Targetname ) = env_shake : 
 	"An entity to control screen shake on players." 
 [
 	spawnflags(flags) =
@@ -2120,7 +2098,7 @@
 	input StopShake(void) : "Stop the shake."
 ]
 
-@PointClass sphere() size(-4 -4 -4, 4 4 4) base(Targetname, Parentname) = env_viewpunch :
+@PointClass sphere() size(-4 -4 -4, 4 4 4) base(Parentname, Targetname ) = env_viewpunch :
 	"Causes a view punch on players." 
 [
 	spawnflags(flags) =
@@ -2255,7 +2233,7 @@
 [
 ]
 
-@PointClass base(Targetname, Parentname, Angles) iconsprite("editor/env_spark.vmt") = env_spark : 
+@PointClass base(Angles, Parentname, Targetname) iconsprite("editor/env_spark.vmt") = env_spark : 
 	"An entity used to create sparks at its origin." 
 [
 	MaxDelay(string) : "Max Delay" : "0" : "The longest delay between sparks (in seconds)."
@@ -2291,8 +2269,8 @@
 
 //Env_Sprite using world glow as default with a helper model to easier select them in hammer when the sprite is large.
 // removed helper model as it obstructed visibility on the sprite and also causes crashes sometimes.
-//@PointClass base(Targetname, Parentname, RenderFields)  studio("models/editor/sprite_ball.mdl") sprite() color(20 140 20) = env_sprite : 
-@PointClass base(Targetname, Parentname, RenderFields)  size(-1 -1 -1, 1 1 1) sprite() color(20 140 20) = env_sprite : 
+//@PointClass base(Parentname, Targetname , RenderFields)  studio("models/editor/sprite_ball.mdl") sprite() color(20 140 20) = env_sprite : 
+@PointClass base(Parentname, Targetname , RenderFields)  size(-1 -1 -1, 1 1 1) sprite() color(20 140 20) = env_sprite : 
 	"An entity that controls the drawing of a sprite in the world." 
 [
 	framerate(string) : "Framerate" : "10.0" : "Rate at which the sprite should animate, if at all."
@@ -2331,7 +2309,7 @@
 ]
 //env_sprite_oriented using world glow as default with a helper model to easier select them in hammer when the sprite is large
 //@PointClass base(env_sprite, Angles)  studio("models/editor/sprite_oriented_ball.mdl") sprite() color(20 140 20) = env_sprite_oriented :
-@PointClass base(env_sprite, Angles)  size(-1 -1 -1, 1 1 1) frustum( fov,near,far,rendercolor,-1 )sprite() color(20 140 20) = env_sprite_oriented :
+@PointClass base(Angles, env_sprite)  size(-1 -1 -1, 1 1 1) frustum( fov,near,far,rendercolor,-1 )sprite() color(20 140 20) = env_sprite_oriented :
     "A env_sprite that allows orientation."
 [
 	framerate(string) : "Framerate" : "10.0" : "Rate at which the sprite should animate, if at all."
@@ -2364,7 +2342,7 @@
 ]
 
 
-@PointClass base(Targetname, Angles) iconsprite("editor/env_wind.vmt") sphere(windradius) = env_wind : 
+@PointClass base(Angles, Targetname) iconsprite("editor/env_wind.vmt") sphere(windradius) = env_wind : 
 	"An entity to control wind in the map. Affects some particles, ropes, func_precipitation, func_dustmotes, func_dustcloud, trees with $treesway materials. Yaw value determines general wind direction, until a random gust of wind may change wind direction (and strenght)"
 [
 	//gustsound(sound) : "Gust Sound Filename" : "" : "Sound to be played to simulate the gusting wind."
@@ -2480,14 +2458,14 @@
 	input Display(void) : "Display the message text."
 ]
 
-@PointClass base(Parentname, Angles) size(-2 -2 -2, 2 2 2) = point_enable_motion_fixup : 
+@PointClass base(Angles, Parentname) size(-2 -2 -2, 2 2 2) = point_enable_motion_fixup : 
 	"An entity used to move a motion-disabled prop when it enables motion. Parent this entity to the prop, and when the prop has its motion enabled, it will immediately teleport to the origin of this entity."
 [
 ]
 
 
 //Makes the helperprop white to make color display properly.
-@PointClass base(Targetname, Parentname, Angles, RenderFields) color(255 255 255) studio("models/editor/cone_helper_white_new.mdl") = point_spotlight : 
+@PointClass base(Angles, Parentname, Targetname, RenderFields) color(255 255 255) studio("models/editor/cone_helper_white_new.mdl") = point_spotlight : 
 	"An entity to draw a spotlight. Will draw a beam when the player views it side on, and a halo when it's facing towards the player. "+
 	"Unless the 'No Dynamic Light' spawnflag is checked, it will also create a dynamic light wherever the end of the spotlight rests."
 [
@@ -2608,7 +2586,7 @@
 	output OnFoundEntity(void) : "Fired when FindEntity is input and an entity was found. Passes the found entity as !Caller."
 ]
 
-@SolidClass base(Targetname, Parentname) = game_zone_player : 
+@SolidClass base(Parentname, Targetname ) = game_zone_player : 
 	"An entity used to count the number of players within a zone."
 [
 	// Inputs
@@ -2656,7 +2634,7 @@
 ]
 
 
-@PointClass base(PlayerClass, Angles) studio("models/editor/playerstart.mdl") = info_player_start :
+@PointClass base(Angles, PlayerClass) studio("models/editor/playerstart.mdl") = info_player_start :
 	"This entity indicates the position and facing direction at which the player will spawn. Any number of "+
 	"info_player_start entities may be placed in a map for when working in cordoned-off portions of the map. "+
 	"When multiple info_player_start entities are present in a map, set the 'Master' spawnflag on one of them "+
@@ -2668,7 +2646,7 @@
 	]
 ]
 
-@PointClass base(Targetname, Angles, SystemLevelChoice) size(-1 -1 0, 1 1 1) color(80 150 225) studio("models/editor/overlay_helper_new.mdl") sphere(fademindist) sphere(fademaxdist) overlay() = info_overlay : 
+@PointClass base(Angles, Targetname, SystemLevelChoice) size(-1 -1 0, 1 1 1) color(80 150 225) studio("models/editor/overlay_helper_new.mdl") sphere(fademindist) sphere(fademaxdist) overlay() = info_overlay : 
 	"An entity that places an overlay on the world." 
 [
 	material(material) : "Material"
@@ -2702,7 +2680,7 @@
 	obsolete(string) readonly : "Technically works, but any target will do." : : " "
 ]
 
-@PointClass base(Targetname, Parentname, Angles) iconsprite("editor/info_target.vmt") = info_target : 
+@PointClass base(Angles, Parentname, Targetname) iconsprite("editor/info_target.vmt") = info_target : 
 	"An entity that does nothing. Very useful as a positioning entity for other entities to refer to (i.e. the endpoint of an env_beam)"
 [
 	spawnflags( Flags ) =
@@ -2713,12 +2691,12 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles) studio("models/editor/cone_helper_new.mdl") = info_particle_target : 
+@PointClass base(Angles, Parentname, Targetname) studio("models/editor/cone_helper_new.mdl") = info_particle_target : 
 	"An entity that is a target for particle system control points"
 [
 ]
 
-@PointClass base(Targetname, Parentname, Angles) studio("models/editor/cone_helper_new.mdl") line(255 255 255, targetname, cpoint1) line(255 255 255, targetname, cpoint2) line(255 255 255, targetname, cpoint3) line(255 255 255, targetname, cpoint4) line(255 255 255, targetname, cpoint5) line(255 255 255, targetname, cpoint6) line(255 255 255, targetname, cpoint7) line(255 255 255, targetname, cpoint8) line(255 255 255, targetname, cpoint9) line(255 255 255, targetname, cpoint10) line(255 255 255, targetname, cpoint11) line(255 255 255, targetname, cpoint12) line(255 255 255, targetname, cpoint13) line(255 255 255, targetname, cpoint14) line(255 255 255, targetname, cpoint15) line(255 255 255, targetname, cpoint16) line(255 255 255, targetname, cpoint17) line(255 255 255, targetname, cpoint18) line(255 255 255, targetname, cpoint19) line(255 255 255, targetname, cpoint20) line(255 255 255, targetname, cpoint21) line(255 255 255, targetname, cpoint22) line(255 255 255, targetname, cpoint23) line(255 255 255, targetname, cpoint24) line(255 255 255, targetname, cpoint25) line(255 255 255, targetname, cpoint26) line(255 255 255, targetname, cpoint27) line(255 255 255, targetname, cpoint28) line(255 255 255, targetname, cpoint29) line(255 255 255, targetname, cpoint30) line(255 255 255, targetname, cpoint31) line(255 255 255, targetname, cpoint32) line(255 255 255, targetname, cpoint33) line(255 255 255, targetname, cpoint34) line(255 255 255, targetname, cpoint35) line(255 255 255, targetname, cpoint36) line(255 255 255, targetname, cpoint37) line(255 255 255, targetname, cpoint38) line(255 255 255, targetname, cpoint39) line(255 255 255, targetname, cpoint40) line(255 255 255, targetname, cpoint41) line(255 255 255, targetname, cpoint42) line(255 255 255, targetname, cpoint43) line(255 255 255, targetname, cpoint44) line(255 255 255, targetname, cpoint45) line(255 255 255, targetname, cpoint46) line(255 255 255, targetname, cpoint47) line(255 255 255, targetname, cpoint48) line(255 255 255, targetname, cpoint49) line(255 255 255, targetname, cpoint50) line(255 255 255, targetname, cpoint51) line(255 255 255, targetname, cpoint52) line(255 255 255, targetname, cpoint53) line(255 255 255, targetname, cpoint54) line(255 255 255, targetname, cpoint55) line(255 255 255, targetname, cpoint56) line(255 255 255, targetname, cpoint57) line(255 255 255, targetname, cpoint58) line(255 255 255, targetname, cpoint59) line(255 255 255, targetname, cpoint60) line(255 255 255, targetname, cpoint61) line(255 255 255, targetname, cpoint62) line(255 255 255, targetname, cpoint63) = info_particle_system : 
+@PointClass base(Angles, Parentname, Targetname) studio("models/editor/cone_helper_new.mdl") line(255 255 255, targetname, cpoint1) line(255 255 255, targetname, cpoint2) line(255 255 255, targetname, cpoint3) line(255 255 255, targetname, cpoint4) line(255 255 255, targetname, cpoint5) line(255 255 255, targetname, cpoint6) line(255 255 255, targetname, cpoint7) line(255 255 255, targetname, cpoint8) line(255 255 255, targetname, cpoint9) line(255 255 255, targetname, cpoint10) line(255 255 255, targetname, cpoint11) line(255 255 255, targetname, cpoint12) line(255 255 255, targetname, cpoint13) line(255 255 255, targetname, cpoint14) line(255 255 255, targetname, cpoint15) line(255 255 255, targetname, cpoint16) line(255 255 255, targetname, cpoint17) line(255 255 255, targetname, cpoint18) line(255 255 255, targetname, cpoint19) line(255 255 255, targetname, cpoint20) line(255 255 255, targetname, cpoint21) line(255 255 255, targetname, cpoint22) line(255 255 255, targetname, cpoint23) line(255 255 255, targetname, cpoint24) line(255 255 255, targetname, cpoint25) line(255 255 255, targetname, cpoint26) line(255 255 255, targetname, cpoint27) line(255 255 255, targetname, cpoint28) line(255 255 255, targetname, cpoint29) line(255 255 255, targetname, cpoint30) line(255 255 255, targetname, cpoint31) line(255 255 255, targetname, cpoint32) line(255 255 255, targetname, cpoint33) line(255 255 255, targetname, cpoint34) line(255 255 255, targetname, cpoint35) line(255 255 255, targetname, cpoint36) line(255 255 255, targetname, cpoint37) line(255 255 255, targetname, cpoint38) line(255 255 255, targetname, cpoint39) line(255 255 255, targetname, cpoint40) line(255 255 255, targetname, cpoint41) line(255 255 255, targetname, cpoint42) line(255 255 255, targetname, cpoint43) line(255 255 255, targetname, cpoint44) line(255 255 255, targetname, cpoint45) line(255 255 255, targetname, cpoint46) line(255 255 255, targetname, cpoint47) line(255 255 255, targetname, cpoint48) line(255 255 255, targetname, cpoint49) line(255 255 255, targetname, cpoint50) line(255 255 255, targetname, cpoint51) line(255 255 255, targetname, cpoint52) line(255 255 255, targetname, cpoint53) line(255 255 255, targetname, cpoint54) line(255 255 255, targetname, cpoint55) line(255 255 255, targetname, cpoint56) line(255 255 255, targetname, cpoint57) line(255 255 255, targetname, cpoint58) line(255 255 255, targetname, cpoint59) line(255 255 255, targetname, cpoint60) line(255 255 255, targetname, cpoint61) line(255 255 255, targetname, cpoint62) line(255 255 255, targetname, cpoint63) = info_particle_system : 
 	"An entity that spawns a particle system built using the particle editor."
 [
 	effect_name(particlesystem) : "Particle System Name"
@@ -2812,7 +2790,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles, EnableDisable) iconsprite("editor/info_target.vmt") sphere(radius) = phys_ragdollmagnet : 
+@PointClass base(Angles, Parentname, Targetname, EnableDisable) iconsprite("editor/info_target.vmt") sphere(radius) = phys_ragdollmagnet : 
 	"An entity that acts like a magnet for ragdolls. Useful for crafting exaggerated ragdoll behavior (i.e. guys falling over rails on death). If the "+
 	"Bar Magnet spawnflag is set, the magnet works like it was a cylindrical magnet i.e. it attracts ragdolls to the nearest point on a line."
 [
@@ -2836,7 +2814,7 @@
 ]
 
 //Different model, to distinguish from info_player_Start
-@PointClass base(Targetname, Parentname, Angles, PlayerClass) studio("models/editor/info_teleport_destination.mdl") = info_teleport_destination : 
+@PointClass base(Angles, Parentname, Targetname, PlayerClass) studio("models/editor/info_teleport_destination.mdl") = info_teleport_destination : 
 	"An entity that does nothing itself, but can be used to specify the destination for a trigger_teleport entity. An info_target can be used instead."
 [
 ]
@@ -2936,7 +2914,7 @@
 
 ]
 
-@PointClass base(HelperName, Targetname, Angles, Light) lightprop("models/editor/spot_color.mdl") lightcone() sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_spot :
+@PointClass base(Angles, Targetname, HelperName, Light) lightprop("models/editor/spot_color.mdl") lightcone() sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_spot :
 	"An invisible and directional spotlight."
 [
 //	rendercolor(color255) : "Helper Model Color" : "0 246 180" : "This Colors just the helper model, to show you what color the light would have. Unfortunately it is not possible to use the values of the _light field. You'll have to manually copy the _light color numbers in here."
@@ -3062,7 +3040,7 @@
 	]
 ]
 
-@SolidClass base(Targetname, Parentname, Origin, RenderFields) = func_movelinear :
+@SolidClass base(Parentname, Targetname , Origin, RenderFields) = func_movelinear :
 	"A brush entity that moves linearly along a given distance, in a given direction."
 [
 	movedir(angle) : "Move Direction (Pitch Yaw Roll)" : "0 0 0" : "The direction the brushes will move, when told to."
@@ -3111,7 +3089,7 @@
 	output OnFullyClosed(void) : "Fired when the water brush reaches the starting position."
 ]
 
-@SolidClass base(Targetname, Parentname, Angles, Origin,  RenderFields, Shadow) = func_rotating : 
+@SolidClass base(Angles, Parentname, Targetname, Origin,  RenderFields, Shadow) = func_rotating : 
 	"A rotating brush entity."
 [
 	maxspeed(integer) : "Max Rotation Speed" : 100 : "The maximum rotation speed of the brushes, in degrees per second."
@@ -3153,7 +3131,7 @@
 	input Reverse(void) : "Reverse the direction of rotation of the rotator."
 ]
 
-@SolidClass base(Targetname, Parentname, Angles, Origin, RenderFields, BasePlat, Shadow) = func_platrot : 
+@SolidClass base(Angles, Parentname, Targetname, Origin, RenderFields, BasePlat, Shadow) = func_platrot : 
 	"A brush entity that moves vertically, and can rotate while doing so." 
 [
 	spawnflags(Flags) =
@@ -3233,7 +3211,7 @@
 	input Break(void) : "Break the rope, if it's marked to do so."
 ]
 
-@MoveClass base(Targetname, Parentname, KeyFrame, RopeKeyFrame) studio("models/editor/axis_helper_new.mdl") animator()  line(0 255 0, targetname, NextKey)= move_rope : 
+@MoveClass base(Parentname, Targetname , KeyFrame, RopeKeyFrame) studio("models/editor/axis_helper_new.mdl") animator()  line(0 255 0, targetname, NextKey)= move_rope : 
 	"The first node in set of nodes that are used to place ropes in the world. It should connect to 1 or more keyframe_rope entities."
 [
 	PositionInterpolator(choices) : "Position Interpolator" : 2 : "Curve Type. Currently only type 2 (Rope) is fully supported." =
@@ -3244,7 +3222,7 @@
 	]
 ]
 
-@KeyFrameClass base(Targetname, Parentname, KeyFrame, RopeKeyFrame) studio("models/editor/axis_helper_thick_new.mdl") keyframe()  line(0 255 0, targetname, NextKey)= keyframe_rope : 
+@KeyFrameClass base(Parentname, Targetname , KeyFrame, RopeKeyFrame) studio("models/editor/axis_helper_thick_new.mdl") keyframe()  line(0 255 0, targetname, NextKey)= keyframe_rope : 
 	"A node entity that marks a point in a rope. The first node in the rope should be a move_rope, followed by 1 or more keyframe_ropes."
 [
 ]
@@ -3272,126 +3250,133 @@
 	output OnOut(void) : "Fired when the button reaches the out/released position."
 ]
 
-@SolidClass base(Targetname, Parentname, Origin, Button, RenderFields,DamageFilter) = func_button : 
+@SolidClass base(Parentname, Targetname , Origin, Button, RenderFields,DamageFilter) = func_button : 
 	"A brush entity that's designed to be used for a player-useable button. When used by the player, it moves to a pressed position."
 [
-	movedir(angle) : "Move Direction (Pitch Yaw Roll)" : "0 0 0" : "Specifies the direction of motion to move when the button is used."
-	speed(integer) : "Speed" : 5 : "The speed that the button moves, in inches per second."
-	health(integer) readonly : "Health (Obsolete)" : 0 : "Legacy method of specifying whether or not the button can be shot to activate it. Use the 'Damage Activates' spawnflag instead."
-	lip(integer) : "Lip" : 0 : "The amount, in inches, of the button to leave sticking out of the wall it recedes into when pressed. Negative values make the button recede even further into the wall."
-	master(string)  readonly : "Master (Obsolete)" : : "Legacy support: The name of a master entity. If the master hasn't been activated, this button cannot be pressed."
-	glow(target_destination) : "Glow Entity" : : "The name of an entity that will get the +use glow for this button."
-	sounds(choices) : "Sounds" : 0 = 
+	movedir(angle)				: "Move Direction (Pitch Yaw Roll)"	:	"0 0 0"	: "Specifies the direction of motion to move when the button is used."
+	speed(integer)				: "Speed"							:	5		: "The speed that the button moves, in units per second."
+	lip(integer)				: "Lip"								:	0		: "The amount, in units, of the button to leave sticking out of the wall it recedes into when pressed. Negative values make the button recede even further into the wall."
+	glow(target_destination)	: "Glow Entity"						:			: "The name of an entity that will get the +use glow for this button."
+	wait(integer) 				: "Delay Before Reset (-1 stay)"	:	3		: "Amount of time, in seconds, after the button has been pressed before it returns to the starting position. Once it has returned, it can be used again. If the value is set to -1, the button never returns."
+	_minlight(string) 			: "Minimum Light Level"				:			: "The minimum level of ambient light that hits this brush."
+	
+	sounds(choices) : "Sounds" : 0 : "Sound played when button is pressed. Note: 'Click' and 'Click (ditto)' are the same. Valve duplicated the file, renamed it, then used both." =
 	[
-		0: "None (Silent)"
-		1: "Big zap & Warmup"
-		2: "Access Denied"
-		3: "Access Granted"
-		4: "Quick Combolock"
-		5: "Power Deadbolt 1"
-		6: "Power Deadbolt 2"
-		7: "Plunger"
-		8: "Small zap"
-		9: "Keycard Sound"
-		10: "Buzz"
-		11: "Buzz Off"
-		12: "latch locked"
-		13: "Latch Unlocked"
-		14: "Lightswitch"
-		15: "small bleek"
-		16: "small deny"
-		17: "small doop"
-		18: "small tech deny"
-		19: "click and combine screen fuzz"
-		20: "roomy beep"
-		21: "lever or wheel: turn + move sqeek"
-		22: "lever or wheel: latch + release gas"
-		23: "lever or wheel: ratchet + sqeek"
-		24: "lever or wheel: large ratchet"
-		25: "lever or wheel: clanky + gas release"
-		26: "lever or wheel: latch + large metal thud"
-		27: "lever or wheel: smaller ratchet"
-		28: "lever or wheel: smaller lever move"
-		31: "shock buzz"
-		32: "clickbeep"
-		33: "tech blip"
-		34: "clickbeepbeep open"
-		35: "small high blip"
-		36: "small tech fuzz blip"
-		37: "small click bleep (change to lightswitch)"
-		40: "combine door lock - locked"
-		41: "combine blip growl"
-		42: "combine squick growl"
-		43: "combine whine purr"
-		44: "combine click talk"
-		45: "combine click growl fizz"
-		46: "combine click fizz (deny)"
-		47: "combine click talker"
+//		Modified list to only include sounds in L4D2
+		0:	"None (Silent)         - common/null"
+//		1: "Big zap & Warmup"
+//		2: "Access Denied"
+//		3: "Access Granted"
+//		5: "Power Deadbolt 1"
+//		6: "Power Deadbolt 2"
+//		7: "Plunger"
+//		8: "Small zap"
+//		9: "Keycard Sound"
+		10:	"Buzz                     - buttons/button10"
+		11:	"Buzz Off               - buttons/button11"
+		12:	"Door Locked         - doors/latchlocked2"
+		13:	"Door Unlocked     - doors/latchunlocked1"
+		14:	"Click                     - buttons/lightswitch2"
+//		15: "small bleek"
+//		16: "small deny"
+//		17: "small doop"
+//		18: "small tech deny"
+//		19: "click and combine screen fuzz"
+//		20: "roomy beep"
+//		21: "lever or wheel: turn + move sqeek"
+//		22: "lever or wheel: latch + release gas"
+//		23: "lever or wheel: ratchet + sqeek"
+//		24: "lever or wheel: large ratchet"
+//		25: "lever or wheel: clanky + gas release"
+//		26: "lever or wheel: latch + large metal thud"
+//		27: "lever or wheel: smaller ratchet"
+//		28: "lever or wheel: smaller lever move"
+//		31: "shock buzz"
+		32:	"Click (ditto)           - buttons/button22"
+//		33: "tech blip"
+//		34: "clickbeepbeep open"
+//		35: "small high blip"
+//		36: "small tech fuzz blip"
+		37:	"Click + Beep         - buttons/button14"
+//		40: "combine door lock - locked"
+//		41: "combine blip growl"
+//		42: "combine squick growl"
+//		43: "combine whine purr"
+//		44: "combine click talk"
+//		45: "combine click growl fizz"
+//		46: "combine click fizz (deny)"
+//		47: "combine click talker"
+		4:	"Quick Combolock - buttons/button4"
 	]	
-	wait(integer) : "Delay Before Reset (-1 stay)" : 3 : "Amount of time, in seconds, after the button has been pressed before it returns to the starting position. Once it has returned, it can be used again. If the value is set to -1, the button never returns."
+	locked_sound(choices) : "Locked Sound" : 0 : "Sound played when the player tries to use the button, and fails because it's locked." = 
+	[
+		0: "None (Silent)         - common/null"
+//		2: "Access Denied"                  buttons/button2.wav
+//		8: "Small zap"                      buttons/button8.wav
+		10: "Buzz                     - buttons/button10"
+		11: "Buzz Off               - buttons/button11"
+		12: "Door Locked         - doors/latchlocked2"
+	]
+	unlocked_sound(choices) : "Unlocked Sound" : 0 : "Sound played when the button is unlocked." = 
+	[
+	0: "None (Silent)         - common/null"
+	//	1: "Big zap & Warmup"			//	buttons/button1.wav
+	//	3: "Access Granted"				//	buttons/button3.wav
+	4: "Quick Combolock - buttons/button4"	
+	//	5: "Power Deadbolt 1"			//	buttons/button5.wav
+	//	6: "Power Deadbolt 2"			//	buttons/button6.wav
+	//	7: "Plunger"					//	buttons/button7.wav
+	//	8: "Small zap"					//	buttons/button8.wav
+	//	9: "Keycard Sound"				//	buttons/button9.wav
+	10: "Buzz                     - buttons/button10"
+	13: "Door Unlocked     - doors/latchunlocked1"
+	14: "Click                     - buttons/lightswitch2"
+	]
+
+//	health(integer) readonly	: "Health (Obsolete)"				:	0		: "Legacy method of specifying whether or not the button can be shot to activate it. Use the 'Damage Activates' spawnflag instead."
+//	master(string) readonly		: "Master (Obsolete)"				:			: "Legacy support: The name of a master entity. If the master hasn't been activated, this button cannot be pressed."
+
+// these only exist in HL:S to begin with. No idea why EVERY game has it.
+//	locked_sentence(choices) : "Locked Sentence" : 0 : "A sentence played when the player tries to use the button, and fails because it's locked." = 
+//	[
+//		0: "None"
+//		1: "Gen. Access Denied"
+//		2: "Security Lockout"
+//		3: "Blast Door"
+//		4: "Fire Door"
+//		5: "Chemical Door"
+//		6: "Radiation Door"
+//		7: "Gen. Containment"
+//		8: "Maintenance Door"
+//		9: "Broken Shut Door"
+//	]
+//	unlocked_sentence(choices) : "Unlocked Sentence" : 0 : "A sentence played when the button is unlocked." = 
+//	[
+//		0: "None"
+//		1: "Gen. Access Granted"
+//		2: "Security Disengaged"
+//		3: "Blast Door"
+//		4: "Fire Door"
+//		5: "Chemical Door"
+//		6: "Radiation Door"
+//		7: "Gen. Containment"
+//		8: "Maintenance area"
+//	]
+
 	spawnflags(flags) =
 	[
 		1: 		"Don't move button brush" 												: 0
 		32: 	"Toggle - Fires 'OnIn' when pressed, then 'OnOut' when pressed again" 	: 0
 		256: 	"Touch Activates"														: 0
-		512: 	"Damage Activates"														: 0
+		512: 	"Damage Activates - Fires OnPressed. OnDamaged is always active"		: 0
 		1024: 	"Use Activates" 														: 1
 		2048: 	"Starts locked" 														: 0
 		4096: 	"Sparks" 																: 0
 	]
-	locked_sound(choices) : "Locked Sound" : 0 : "Sound played when the player tries to use the button, and fails because it's locked." = 
-	[
-		0: "None"
-		2: "Access Denied"
-		8: "Small zap"
-		10: "Buzz"
-		11: "Buzz Off"
-		12: "Latch Locked"
-	]
-	unlocked_sound(choices) : "Unlocked Sound" : 0 : "Sound played when the button is unlocked." = 
-	[
-		0: "None"
-		1: "Big zap & Warmup"
-		3: "Access Granted"
-		4: "Quick Combolock"
-		5: "Power Deadbolt 1"
-		6: "Power Deadbolt 2"
-		7: "Plunger"
-		8: "Small zap"
-		9: "Keycard Sound"
-		10: "Buzz"
-		13: "Latch Unlocked"
-		14: "Lightswitch"
-	]
-	locked_sentence(choices) : "Locked Sentence" : 0 : "A sentence played when the player tries to use the button, and fails because it's locked." = 
-	[
-		0: "None"
-		1: "Gen. Access Denied"
-		2: "Security Lockout"
-		3: "Blast Door"
-		4: "Fire Door"
-		5: "Chemical Door"
-		6: "Radiation Door"
-		7: "Gen. Containment"
-		8: "Maintenance Door"
-		9: "Broken Shut Door"
-	]
-	unlocked_sentence(choices) : "Unlocked Sentence" : 0 : "A sentence played when the button is unlocked." = 
-	[
-		0: "None"
-		1: "Gen. Access Granted"
-		2: "Security Disengaged"
-		3: "Blast Door"
-		4: "Fire Door"
-		5: "Chemical Door"
-		6: "Radiation Door"
-		7: "Gen. Containment"
-		8: "Maintenance area"
-	]
-	_minlight(string) : "Minimum Light Level" : : "The minimum level of ambient light that hits this brush."
+
 ]
 
-@SolidClass base(Targetname, Global, Parentname, Origin, Angles, Button, EnableDisable) = func_rot_button : 
+@SolidClass base(Angles, Parentname, Targetname, Global, Origin, Button, EnableDisable) = func_rot_button : 
 	"A brush entity that's designed to be used for a rotating player-useable button. When used by the player, it rotates to a pressed position."
 [
 	master(string) readonly : "Master (Obsolete)" : : "Legacy support: The name of a master entity. If the master hasn't been activated, this button cannot be used."
@@ -3424,7 +3409,7 @@
 	_minlight(string) : "Minimum Light Level" : : "The minimum level of ambient light that hits this brush."
 ]
 
-@SolidClass base(Targetname, Parentname, Origin, Angles, RenderFields) = momentary_rot_button : 
+@SolidClass base(Angles, Parentname, Targetname , Origin, RenderFields) = momentary_rot_button : 
 	"A brush entity that's designed to be used for rotating wheels, where the player can rotate them to arbitrary positions before stopping."
 [
 	speed(integer) : "Speed (deg/sec)" : 50 : "The amount, in degrees, that the wheel turns per second."
@@ -3598,7 +3583,7 @@
 	filtername(filterclass) : "Block Filter Name" 		: 			: "Filter to use to determine entities that block the door. ( Half-Life: Source port only )"
 ]
 
-@SolidClass base(Door, Origin, Angles) = func_door_rotating : 
+@SolidClass base(Angles, Door, Origin) = func_door_rotating : 
 	"A brush entity for use as a rotating player-useable door." 
 [
 	spawnflags(flags) =
@@ -3729,8 +3714,8 @@
 ]
 
 // Added Rendermode, changed color
-//@PointClass base(Parentname, Global, PropDoorBaseSlaveName, Targetname, Angles, Studiomodel, PropDoorBase, BaseFadeProp, Glow) studio("models/editor/DoorHelper.mdl") studioprop() color(255 255 255) = prop_door_rotating : 
-@PointClass base(Parentname, Global, PropDoorBaseSlaveName, Targetname, Angles, Studiomodel, PropDoorBase, BaseFadeProp, Glow) studioprop() color(255 255 255) = prop_door_rotating : 
+//@PointClass base(Parentname, Global, PropDoorBaseSlaveName, Angles, Targetname, Studiomodel, PropDoorBase, BaseFadeProp, Glow) studio("models/editor/DoorHelper.mdl") studioprop() color(255 255 255) = prop_door_rotating : 
+@PointClass base(Angles, Parentname, Targetname, Global, PropDoorBaseSlaveName, Studiomodel, PropDoorBase, BaseFadeProp, Glow) studioprop() color(255 255 255) = prop_door_rotating : 
 	"An entity used to place a door in the world."
 [
 	hardware(choices) : "Hardware Type" : 0 : "In L4D2, this changes the door sounds. Possible sounds to choose from are compiled into the individual door models. Some doors don't even have different sound options. You will need to decompile the doors to check." =
@@ -3741,7 +3726,7 @@
 		3 : "Sound Option 3"
 	]
 // these are all broken in L4D2 and do nothing. until a relay or something forces the addountput overwrite.
-	notesounds(string)	readonly	: "________ README ________ "	:	: "The sound settings below are broken in l4d2. but there's a workaround: Add a logic_auto that fires the outputs 'addoutput' to your door that forces the sounds. Example: OnMapSpawn - <door entity> - AddOutput - SoundMoveOverride Doors.Move14"
+	notesounds(string)	readonly	: "- - - - - - - - - README - - - - - - - - - "	:	: "The sound settings below are broken in l4d2. but there's a workaround: Add a logic_auto that fires the outputs 'addoutput' to your door that forces the sounds. Example: OnMapSpawn - <door entity> - AddOutput - SoundMoveOverride Doors.Move14"
 	soundlockedoverride(sound) 		: "(Broken) Locked +Use Sound" 	:	: "SoundLockedOverride			Plays when +Use is pressed on this door when it is locked."
 	soundunlockedoverride(sound) 	: "(Broken) Un-/Locking Sound" 	:	: "SoundUnlockedOverride			Plays when the door is being locked or unlocked."
 	soundmoveoverride(sound) 		: "(Broken) Moving Sound" 		:	: "SoundMoveOverride			Plays when the door is moving in either direction."
@@ -3756,9 +3741,10 @@
 	"An entity used to place a special checkpoint door in the world."
 [
 	model(studio) : "World model" : "models/props_doors/checkpoint_door_-01.mdl" : "models/lighthouse/checkpoint_door_lighthouse01.mdl \n models/lighthouse/checkpoint_door_lighthouse02.mdl \n models/props_doors/checkpoint_door_-01.mdl \n models/props_doors/checkpoint_door_-02.mdl \n models/props_doors/checkpoint_door_01.mdl \n models/props_doors/checkpoint_door_02.mdl" 
+	body(integer) : "Body" : 1 : "Saferoom Exit doors need Body 1 to spawn the crossbar. Entrance doors have no bodygroups, so this is irrelevant for those."
 ]
 
-@PointClass base(Targetname, Global, Parentname, Angles, Studiomodel, BaseFadeProp) studioprop() = prop_wall_breakable : 
+@PointClass base(Angles, Parentname, Targetname, Global, Studiomodel, BaseFadeProp) studioprop() = prop_wall_breakable : 
 	"A section of wall that's breakable just like doors are."
 [
 	spawnflags(flags) =
@@ -3871,7 +3857,7 @@
 
 
 
-@PointClass base( Parentname, Targetname, Angles ) size( -8 -8 -8, 8 8 8 ) = env_dustpuff : 
+@PointClass base( Angles, Parentname, Targetname ) size( -8 -8 -8, 8 8 8 ) = env_dustpuff : 
 	"An entity that can emit dust puffs."
 [
 	scale(float) : "Scale" : 8 : "Size of the dust puff."
@@ -3883,7 +3869,7 @@
 	input SpawnDust(void) : "Spawn a dust puff."
 ]
 
-@PointClass base( Parentname, Targetname, Angles ) size( -8 -8 -8, 8 8 8 ) = env_particlescript : 
+@PointClass base( Angles, Parentname, Targetname ) size( -8 -8 -8, 8 8 8 ) = env_particlescript : 
 	"An entity that has special animation events that can be fired by a model with an animation inside its .qc designed for"+
 	"use by this entity."
 [
@@ -3895,7 +3881,7 @@
 
 
 // NEEDHELP
-@PointClass base( Parentname, Targetname, Angles ) size( -8 -8 -8, 8 8 8 ) = env_effectscript : 
+@PointClass base( Angles, Parentname, Targetname ) size( -8 -8 -8, 8 8 8 ) = env_effectscript : 
 	"An entity that allows you to script special visual effects via a script file."
 [
 	model(studio) : "Script Model" : "models/Effects/teleporttrail.mdl" : "Model to use for animation sequences."
@@ -4204,7 +4190,7 @@
 //		"editor/new/logic_relay12.vmt" 	: "Yellow"
 //		"editor/new/logic_relay13.vmt" 	: "Orange"
 //		]
-//		rendermode(integer) readonly: "Ignore this" : 4 : "Hammer++ needs this to circumvent weird behaviour. So that you can adtually edit the sprite if you wanted to"
+//		rendermode(integer)  Readonly :  "Ignore this" : 4 : "Hammer++ needs this to circumvent weird behaviour. So that you can adtually edit the sprite if you wanted to"
 //		spawnflags(flags) =
 //		[
 //			1: "Only trigger once" : 0
@@ -4221,7 +4207,7 @@
 //			"delete itself after firing this output."
 //	]
 
-// Relay with more colored sprites to ceep "Circuts" apart. (DEFAULT HAMMER)
+// Relay with more colored sprites to keep "Circuts" apart. (DEFAULT HAMMER)
 	@PointClass base(Targetname, EnableDisable) iconsprite() = logic_relay :
 		"A message forwarder. Fires an OnTrigger output when triggered, and " +
 		"can be disabled to prevent forwarding outputs.\n\n" +
@@ -4342,7 +4328,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, EnableDisable) iconsprite("editor/env_microphone.vmt") sphere(MaxRange) color(0 0 255) = env_microphone :
+@PointClass base(Parentname, Targetname , EnableDisable) iconsprite("editor/env_microphone.vmt") sphere(MaxRange) color(0 0 255) = env_microphone :
 	"An entity that acts as a microphone. It works in one of two modes. If it has a 'Speaker' set, it picks up all sounds within the specified sound range, " +
 	"and rebroadcasts them through the Speaker entity. In this Speaker mode, it ignores the Hears X spawnflags and does not fire the SoundLevel output. " +
 	"If it has no Speaker set, it measures the sound level at a point, and outputs the sound level as a value between 0 and 1. In Measuring mode, it only hears sounds that match the Hear X spawnflags."
@@ -4530,7 +4516,7 @@
 ]
 
 //env_entity_maker sprite
-@PointClass base(ColorCoding, Parentname, Targetname, Angles) iconsprite("editor/new/env_entity_maker.vmt")= env_entity_maker : 
+@PointClass base(Angles, Parentname, Targetname, ColorCoding) iconsprite("editor/new/env_entity_maker.vmt")= env_entity_maker : 
 	"Spawns the specified entity template at its origin. If set to auto-spawn, it will spawn the template whenever there's room and the player "+
 	"is looking elsewhere." 
 [
@@ -4685,7 +4671,7 @@
 // Point Entities
 //-------------------------------------------------------------------------
 
-@PointClass base(Targetname, Parentname, EnableDisable) = point_anglesensor :
+@PointClass base(Parentname, Targetname , EnableDisable) = point_anglesensor :
 	"An entity that detects if another entity points in a given direction for a period of time."
 [
 	target(target_destination) : "Target Entity Name" : : "Name of the entity whose angles will be sensed."
@@ -4710,7 +4696,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles, EnableDisable) = point_proximity_sensor :
+@PointClass base(Angles, Parentname, Targetname, EnableDisable) = point_proximity_sensor :
 	"An entity that detects another entity's proximity to a target position."
 [
 	target(target_destination) : "Target Entity Name" : : "Name of the entity whose angles will be sensed."
@@ -4728,7 +4714,7 @@
 ]
 
 
-@PointClass base(Targetname, Angles) = point_teleport : 
+@PointClass base(Angles, Targetname) = point_teleport : 
 	"An entity that teleports a target entity to this position and angles. "+
 	"If 'Teleport Home' spawn flag is set, teleports the target entity to its spawn position instead." +
 	"If object is physically simulated, simulation is turned off when teleported."
@@ -4778,7 +4764,7 @@
 	output OnConstraintBroken(void) : "Fired when a player breaks through the constraint."
 ]
 
-@PointClass base(Targetname, Angles) sphere(radius) sphere(inner_radius) = point_push: "Point Push"
+@PointClass base(Angles, Targetname) sphere(radius) sphere(inner_radius) = point_push: "Point Push"
 [
 	spawnflags(Flags) = 
 	[
@@ -4898,7 +4884,7 @@
 	additionaliterations(integer) : "Additional System Iterations" : 0 : "Adding iterations makes the interactions among constraints in a system tighter. It will not compensate for errors due to collision, but will help in cases where objects of disparate mass are constrained to each other."
 ]
 
-@PointClass base(Targetname,Angles) = phys_keepupright : "A controller that tries to keep an entity facing a particular direction."
+@PointClass base(Angles, Targetname) = phys_keepupright : "A controller that tries to keep an entity facing a particular direction."
 [
 	spawnflags(flags) =
 	[
@@ -4913,7 +4899,7 @@
 	input TurnOff(void) : "Disable the controller." 
 ]
 
-@PointClass base(Targetname, Angles) sphere(expradius) studioprop() = physics_cannister : 
+@PointClass base(Angles, Targetname) sphere(expradius) studioprop() = physics_cannister : 
 	"A physically simulated gas cannister that can have its cap shot off, at which point gas will start escaping and cause the cannister to fly around. If it takes enough damage, it will explode."
 [
 	model(studio) : "World model" : "models/fire_equipment/w_weldtank.mdl"
@@ -4944,7 +4930,7 @@
 	output OnAwakened(void) : "Fired when this entity becomes awake (collision/force is applied)."
 ]
 
-@PointClass base(Targetname, Parentname) size(-4 -4 -4, 4 4 4) = info_constraint_anchor : 
+@PointClass base(Parentname, Targetname ) size(-4 -4 -4, 4 4 4) = info_constraint_anchor : 
 	"An entity used to attach constraints to a local position on an entity. Usually constraints will attach to the center of mass of an object. "+
 	"Attach the desired constraint to this entity, and then parent this entity to the entity you want the constraint to apply to."
 [
@@ -5200,7 +5186,7 @@
 	input TurnOff(void) : "Turns motor off"
 ]
 
-@PointClass base(Targetname, Parentname, Angles, Studiomodel) studio() = phys_magnet : 
+@PointClass base(Angles, Parentname, Targetname, Studiomodel) studio() = phys_magnet : 
 	"An entity that acts like a magnet, attaching metallic physics objects to itself when they touch it."
 [
 	spawnflags(flags) =
@@ -5280,7 +5266,7 @@
 	rendercolor(color255) : "Color (R G B)" : "255 255 255" : "Tint the whole model. You can color only parts of a model by using  '$blendtintbybasealpha 1' in the materials of a model. More info on the VDC."
 ]
 
-@BaseClass base(Modelscale, Parentname, Global, Angles, Studiomodel, BreakableProp, RenderFields, Glow) = prop_dynamic_base
+@BaseClass base(Modelscale, Angles, Parentname, Global, BreakableProp, Studiomodel,  RenderFields, Glow) = prop_dynamic_base
 [
 	solid(choices) : "Collisions" : 6 =
 	[
@@ -5389,7 +5375,7 @@
 ]
 
 //adds parentname and body.
-@BaseClass base(Targetname, Global, Parentname, Angles, Studiomodel, Modelscale, BreakableProp, SystemLevelChoice, Glow) = BasePropPhysics
+@BaseClass base(Angles, Parentname, Targetname, Global, Studiomodel, Modelscale, BreakableProp, SystemLevelChoice, Glow) = BasePropPhysics
 [ 
 
 	
@@ -5411,7 +5397,7 @@
 		// 1048576: "Physgun can ALWAYS pick up. No matter what." : 0
 	]
 	
-	minhealthdmg(integer) : "Min Damage to Hurt" : 0 : "The prop will ignore any damage events if the damage is less than this amount."
+	minhealthdmg(integer) : "Min Damage to Hurt - README" : 15 : "The prop will ignore any damage events if the damage is less than this amount. Value of 15 stops survivors from bashing it. Usually, the default is 0"
 	shadowcastdist(integer) : "Shadow Cast Distance" : 0 : "Use this to override how far this object casts shadows. 0 = default distance."
 	physdamagescale(float) : "Physics Impact Damage Scale" : "0.1" : "Scales damage energy when this object is hit by a physics object. NOTE: 0 means this feature is disabled for backwards compatibility.\nSet to 1.0 for materials as strong as flesh, smaller numbers indicate stronger materials."
 	Damagetype(choices) : "Impact damage type" : 0 =
@@ -5512,7 +5498,7 @@
 ]
 
 //Color change only
-@PointClass base(Targetname, Angles, Studiomodel, SystemLevelChoice, BaseFadeProp, EnableDisable) sphere(fademindist) sphere(fademaxdist) studioprop() color(255 0 191)= prop_ragdoll :
+@PointClass base(Angles, Targetname, Studiomodel, SystemLevelChoice, BaseFadeProp, EnableDisable) sphere(fademindist) sphere(fademaxdist) studioprop() color(255 0 191)= prop_ragdoll :
 	"A prop that physically simulates and can be articulated with internal joints. The joint constraints are part of the physics model."
 [
 	spawnflags(flags) = 
@@ -5554,7 +5540,7 @@
 @SolidClass base(BreakableBrush, Origin, RenderFields, Shadow) = func_breakable : 
 	"A brush entity that can be broken from damage, or an input." 
 [
-	minhealthdmg(integer) : "Min Damage to Hurt" : 0 : "The prop will ignore any damage events if the damage is less than this amount."
+	minhealthdmg(integer) : "Min Damage to Hurt - README" : 15 : "The prop will ignore any damage events if the damage is less than this amount. Value of 15 stops survivors from bashing it. Usually, the default is 0"
 
 	_minlight(string) : "Minimum Light Level" : : "The minimum level of ambient light that hits this brush."
 	physdamagescale(float) : "Physics Impact Damage Scale" : "1.0" : "Scales damage energy when this object is hit by a physics object. NOTE: 0 means this feature is disabled for backwards compatibility.\nSet to 1.0 for materials as strong as flesh, smaller numbers indicate stronger materials."
@@ -5598,7 +5584,7 @@
 	input Shatter(vector) : "Shatter the window. Input a vector. First two coordinates are the X,Y center of the shattering (as values from from 0-1). The third coordinate is the radius of the shatter, in inches."
 ]
 
-@SolidClass base(Targetname, Parentname, RenderFields, Shadow) = func_conveyor : 
+@SolidClass base(Parentname, Targetname , RenderFields, Shadow) = func_conveyor : 
 	"Conveyor Belt"			// NEEDHELP
 [
 	movedir(angle) : "Move Direction (Pitch Yaw Roll)" : "0 0 0" : "The direction conveyor moves."
@@ -5637,7 +5623,7 @@
 	obsolete(string) readonly : "Use Func_brush" : : " "
 ]
 
-@SolidClass base(Targetname, Parentname) = func_precipitation : 
+@SolidClass base(Parentname, Targetname ) = func_precipitation : 
 	"A brush entity that creates rain and snow inside its volume."
 [
 	renderamt(integer) : "Density (0-100%)" : 100	
@@ -5662,7 +5648,7 @@
 	input Alpha(integer) : "Changes the density of the rain, and may add additional particle effects like fog or leaves. It accepts inputs from -1 to 255."
 ]
 
-@SolidClass base(Targetname, Parentname) = func_precipitation_blocker : 
+@SolidClass base(Parentname, Targetname ) = func_precipitation_blocker : 
 	"A brush entity that prevents rain and snow inside its volume."
 [
 ]
@@ -5869,12 +5855,18 @@
 
 	// Outputs
 	output OnStart(void) : "Fired when the train starts moving in either direction."
-	output OnNext(string) : "Fires when this train picks a new point to move towards (and just after OnStart)."
+	
+// this output didn't exist as it was coded. Thus, replaced.
+//	output OnNext(string) : "Fires when this train picks a new point to move towards (and just after OnStart)."
+	output OnNextPoint  (string) : "Fires continuously every tick when the train is currently moving to its next destination.."
 	
 
 ]
-
-@SolidClass base(BaseTrain) = func_tanktrain :
+@BaseClass = func_tanktrain_broken
+[ 
+	func_tanktrain_broken(string) readonly : " ! THIS IS BROKEN !" : "" : "This is a Func_TrackTrain that should have health. But that code is broken and does not work at all."
+]
+@SolidClass base(func_tanktrain_broken,BaseTrain) = func_tanktrain :
 	"A moving train that follows a path of path_track entities, shoots at the player, and can be killed.\n" + 
 	"NOTE: Build your train so that the front of the train is facing down the X axis. " +
 	"When it spawns it will automatically rotate to face the next path_track on the path."
@@ -5907,7 +5899,7 @@
 	movementsound(sound) : "Vehicle Movement Sound" : "vehicles/tank_treads_loop1.wav"
 ]
 
-@PointClass base(Targetname, Parentname, Angles) cylinder(255 255 255, targetname, target, radius, targetname, targetname, radius) color(255 192 0) iconsprite("editor/new/path_track.vmt")= path_track : 
+@PointClass base(Angles, Parentname, Targetname) cylinder(255 255 255, targetname, target, radius, targetname, targetname, radius) color(255 192 0) iconsprite("editor/new/path_track.vmt")= path_track : 
 	"An entity used to build paths for other entities to follow. Each path_track is a node on the path, each holding the name of the next path_track in the path."
 [
 	spawnflags(Flags) =
@@ -6119,7 +6111,7 @@
 	input SetPushSpeed(integer) : "Set the push speed in inches / second."
 ]
 
-@SolidClass base(Trigger, Angles) = trigger_wind : 
+@SolidClass base(Angles, Trigger) = trigger_wind : 
 	"A trigger volume that pushes physics objects that touch it."
 [
 	Speed(integer) : "Speed" : 200  : "The baseline for how hard the wind blows."
@@ -6132,7 +6124,7 @@
 	input SetSpeed(integer) : "Set the baseline for how hard the wind blows."
 ]
 
-@SolidClass base(Targetname, Origin, Angles) = trigger_impact : 
+@SolidClass base(Angles, Targetname, Origin) = trigger_impact : 
 	"A trigger volume that can be told to push all physics objects that are inside of it in the direction specified by this trigger's angles.\n"+
 	"Also outputs the force at the time of impact for anyone else that wants to use it."
 [
@@ -6248,7 +6240,7 @@
 	output OnCreditsDone(void) : "Fired when the credits having finished rolling."
 ]
 
-@PointClass base(Targetname, Parentname) size(-8 -8 -8, 8 8 8 ) = material_modify_control : 
+@PointClass base(Parentname, Targetname ) size(-8 -8 -8, 8 8 8 ) = material_modify_control : 
 	"An entity that can be used to directly control material vars. To use it, you need to read the .vmt of the material you "+
 	"intend to change. Parent this entity to a brush model entity who's material you want to control."
 [
@@ -6263,7 +6255,7 @@
 ] 
 
 
-@PointClass base(Targetname, Parentname) size(-8 -8 -8, 8 8 8 ) = env_spritetrail : 
+@PointClass base(Parentname, Targetname ) size(-8 -8 -8, 8 8 8 ) = env_spritetrail : 
 	"A magical trail you can parent to anything you heart desires."
 [
 	lifetime(float) : "Lifetime" : "0.5"
@@ -6283,7 +6275,7 @@
 ]
 
 // lightprop("models/editor/spot.mdl") <---- use this once the orientation is unfucked
-@PointClass color(255 0 0) base(obsolete, Parentname, Targetname, Angles) iconsprite("editor/obsolete.vmt")= env_projectedtexture : 
+@PointClass color(255 0 0) base(obsolete, Angles, Parentname, Targetname) iconsprite("editor/obsolete.vmt")= env_projectedtexture : 
 	"Projected texture entity. DO NOT USE. use 'light_projected' instead."
 [
 	obsolete(string) readonly : "Doesn't work." : : "This entity is reused as the player flashlight. You can only have one on a map. which is your flashlight. Use 'light_projected' with vrad++ and hammer++ instead."
@@ -6556,7 +6548,9 @@
 	Group15(target_destination) : "EntityGroup[15]"
 ]
 
-@PointClass base(Targetname,Angles) = func_timescale :
+// doesn't need angles
+// @PointClass base(Angles,Targetname) = func_timescale :
+@PointClass base(Targetname) = func_timescale :
 	"Adjust the time scale of the server and client."
 [
 	desiredTimescale(float) : "Desired timescale." : "1.0" : "Time scale to blend towards, this is a multiplicative value where 1.0 is normal time, 0.5 is half speed, 2.0 is double speed."
@@ -6597,7 +6591,7 @@
 	
 ]
 
-@PointClass base(Targetname, Parentname, Angles) studioprop() = info_item_position :
+@PointClass base(Angles, Parentname, Targetname) studioprop() = info_item_position :
 	"An entity that represents a possible item location in a map. Scripts can"+ 
 	"search for these entities and use them to spawn objects for different game modes"
 [
@@ -6645,7 +6639,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles) studio() = env_airstrike_outdoors : "Airstrike effect for outdoors (exploding roof, ground)"
+@PointClass base(Angles, Parentname, Targetname) studio() = env_airstrike_outdoors : "Airstrike effect for outdoors (exploding roof, ground)"
 [
 	model(studio) : "Model" : "models/props_destruction/general_dest_roof_set.mdl" : "Model name"
 	modelgroup(target_destination) : "Animation group" : "" : "Targetname of one or multiple dynamic_props to choreograph along with our sequence." 
@@ -6657,7 +6651,7 @@
 //-------------------------------------------------------------------------
 //Camera's
 //-------------------------------------------------------------------------
-@PointClass base(obsolete, Parentname, Targetname, Angles) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_obsolete.mdl") = point_viewcontrol : 
+@PointClass base(obsolete, Angles, Parentname, Targetname) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_obsolete.mdl") = point_viewcontrol : 
 	"A camera entity that controls the player's view. While it's active, the player will see out of the camera." 
 [
 	obsolete(string) readonly	:	"L4D2 uses different cameras" : : "point_viewcontrol_multiplayer for all. point_viewcontrol_survivor for survivors"
@@ -6702,7 +6696,7 @@
 
 ]
 
-@PointClass base(Targetname, Parentname, Angles) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_multi.mdl") = point_viewcontrol_multiplayer : 
+@PointClass base(Angles, Parentname, Targetname) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_multi.mdl") line(255 255 0, targetname, target_entity)= point_viewcontrol_multiplayer : 
 	"A camera entity that controls all players' views. While it's active, the players will see out of the camera." 
 [
 	rendercolor(color255)		:	"FOV Frustum Color"	: "248 139 35"	: "Change this color if you want custom color coding" 
@@ -6724,7 +6718,7 @@
 	input Disable(void) : "Disable the point_viewcontrol_multiplayer, and stop controlling the players' view."
 	input StartMovement(void) : "Start the movement to the target entity."
 ]
-@PointClass base(Targetname, Parentname, Angles) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_survivor.mdl") = point_viewcontrol_survivor : 
+@PointClass base(Angles, Parentname, Targetname) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_survivor.mdl") = point_viewcontrol_survivor : 
 	"A camera entity that controls the player's view. Travels from camera position to a first-person view on input." 
 [
 	rendercolor(color255)		:	"FOV Frustum Color"	: "235 33 235"	: "Change this color if you want custom color coding" 
@@ -6744,7 +6738,7 @@
 	input Disable(void) : "Disable the point_viewcontrol_survivor, and stop controlling the player's view."
 	input StartMovement(void) : "Start the movement to first-person view."
 ]
-@PointClass base(Targetname, Parentname, Angles) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_deathfall.mdl") = point_deathfall_camera : 
+@PointClass base(Angles, Parentname, Targetname) frustum(fov,z_near,z_far,rendercolor,-1) studioprop("models/editor/camera_deathfall.mdl") = point_deathfall_camera : 
 	"A camera entity that players falling to their deaths look through." 
 [
 	rendercolor(color255)		:	"FOV Frustum Color"	: "85 92 141"	: "Change this color if you want custom color coding" 
@@ -6767,7 +6761,7 @@
 [
 	cameraname(string) : "Camera Name" : "" : "Used as the name of the directory to store screenshots from this camera. Must be unique within the level."
 	FOV(integer) : "Camera FOV" : 75 : "FOV of this camera."
-	note(string) readonly: "note" : "No idea if these below even work." : "I copied these from the other cameras, but i don't know if they truly work."
+	note(string)  Readonly :  "note" : "No idea if these below even work." : "I copied these from the other cameras, but i don't know if they truly work."
 	rendercolor(color255)		:	"FOV Frustum Color"	: "0 255 0"	: "Change this color if you want custom color coding" 
 	z_far(string)				:	"FOV Frustum Far"	: "20"			: "Increase the size of this to get a better idea of what the camera sees"
 	z_near(string)				:	"FOV Frustum Near"	: "10"			: "Increase the size of this to get a better idea of what the camera sees"
@@ -6913,7 +6907,9 @@
 	input StripActiveWeapon(void) : "Removes the active weapon."
 	input StripWeaponByClassname(string) : "Removes a weapon by classname, eg 'weapon_dieselcan'"
 ]
-
+//-------------------------------------------------------------------------
+// Nav
+//-------------------------------------------------------------------------
 @BaseClass = NavBlocker
 [
 	input BlockNav(string) : "Starts blocking nav areas."
@@ -6933,18 +6929,24 @@
 	]
 ]
 
-@SolidClass base(Targetname, NavBlocker) = func_nav_blocker : "A brush entity that can block nav areas touching its AABB." 
+@SolidClass base(ColorCoding, WarnInputRequired, WarnBBox, Targetname, NavBlocker) = func_nav_blocker : "A brush entity that can block nav areas touching its AABB." 
 [
 ]
 
-//@PointClass obb(boxmins, boxmaxs) base(Targetname, Angles, NavBlocker) = point_nav_blocker : "A point entity that can block nav areas touching its AABB."
+@SolidClass base(Parentname, Targetname ) = func_nav_connection_blocker : 
+	"A brush entity that prevents navigation mesh (on creation) connections to be made through its volume."
+[
+	Description(string) Readonly : "Blocks vertical connections" : "upon nav_generate only!" : "This bad boy blocks the vertical navmesh connections downhill or up a wall from happening, so you can make them manually if you want to."
+]
+
+//@PointClass obb(boxmins, boxmaxs) base(Angles, Targetname, NavBlocker) = point_nav_blocker : "A point entity that can block nav areas touching its AABB."
 //[
 //	boxmins(vector) : "Mins" : "-8 -8 -8"
 //	boxmaxs(vector) : "Maxs" : "8 8 8"
 //]
 
 //Adds BBox warning
-@SolidClass base(WarnBBox, Targetname, EnableDisable) = func_nav_avoidance_obstacle : "A brush entity that tells bots to avoid nav areas touching its AABB." 
+@SolidClass base(ColorCoding, WarnBBox, Targetname, EnableDisable) = func_nav_avoidance_obstacle : "A brush entity that tells bots to avoid nav areas touching its AABB." 
 [
 ]
 //Added more nav attributes to the list. Some useful, some not.
@@ -6953,28 +6955,31 @@
 [
 	spawnFlags(flags) =
 	[	
-//		Bit			Name								
-//		1			:	"Nothing"				: 0
-		2			:	"EMPTY"					: 0
-		4			:	"STOP_SCAN"				: 0
-//		8			:	"Nothing"				: 0
-//		16			:	"Nothing"				: 0
-		32			:	"BATTLESTATION"			: 0
-		64			:	"FINALE"				: 0
-		128			:	"PLAYER_START"			: 0
-		256			:	"BATTLEFIELD"			: 0
-		512			:	"IGNORE_VISIBILITY"		: 0
-		1024		:	"NOT_CLEARABLE"			: 0
-		2048		:	"CHECKPOINT"			: 0
-		4096		:	"OBSCURED"				: 0
-		8192		:	"NO_MOBS"				: 0
-		16384		:	"THREAT (Suggestion)"	: 0
-		32768		:	"RESCUE_VEHICLE"		: 0
-		65536		:	"RESCUE_CLOSET"			: 0
+//		Bit				Name
+//		1		:	"Nothing"				: 0
+//		8		:	"Nothing"				: 0
+//		16		:	"Nothing"				: 0
+		2 : "EMPTY                                 - No idle CI spawn"																	: 0
+		4 : "STOP_SCAN                        - CI/SI bots won't navigate this. Infected will spawn beyond this, once all players pass."	: 0
+		32 : "BATTLESTATION               - Suggested holdout spot inside a battlefield"													: 0
+		64 : "FINALE                               - Area for finales - functions like battlefield"										: 0
+		128 : "PLAYER_START             - starting area. CI/SI will spawn once left"													: 0
+		256 : "BATTLEFIELD                  - CI/SI only spawn in this area during panic events"											: 0
+		512 : "IGNORE_VISIBILITY       - Unsure of effect."																			: 0
+		1024 : "NOT_CLEARABLE        - this will always be a working spawn area for CI/SI"												: 0
+		2048 : "CHECKPOINT                - Saferoom"																						: 0
+		4096 : "OBSCURED                  - Spawn CI/SI even when being in LOS"															: 0
+		8192 : "NO_MOBS                     - Mobs will not spawn on this area."															: 0
+		16384 : "THREAT                       - Suggested spot to spawn a Tank/Witch"														: 0
+		32768 : "RESCUE_VEHICLE    - Nav-Area that will trigger the outro when everyone is on."										: 0
+		65536 : "RESCUE_CLOSET     - dead players respawn on this."																	: 0
+		262144 : "DOOR                        - Shouldn't be used, but might make bots look at this spot more often."				: 0
+		524288 : "NOTHREAT               - Disallow Tank/Witch spawn"																		: 0
+		1048576 : "LYINGDOWN          - loitering CI may lay down"																			: 0
+
+
+
 //		131072		:	"ESCAPE_ROUTE"			: 0		(Does not apply)
-//		262144		:	"DOOR & DESTROYED_DOOR"	: 0 //	(Auto generated by doors)
-		524288		:	"NOTHREAT"				: 0
-		1048576		:	"LYINGDOWN"				: 0
 //		These apparently exist but don't do anything. listing for completeness
 //		16777216	:	"COMPASS_NORTH"			: 0
 //		33554432	:	"COMPASS_NORTHEAST"		: 0
@@ -6997,46 +7002,52 @@
 	input ApplyNavAttributes(void) : "Applies the nav attributes."
 ]
 
-@SolidClass base(Targetname,NavAttributeRegion) = func_nav_attribute_region : "A brush entity that holds attributes to be applied to regions of nav areas during generation."
+@SolidClass base(ColorCoding, WarnInputRequired, Targetname, NavAttributeRegion) = func_nav_attribute_region : "A brush entity that holds attributes to be applied to regions of nav areas during generation."
 [
 ]
 
 //new sprite here
-@PointClass wirebox(mins, maxs) base(ColorCoding, Targetname,NavAttributeRegion) color(0 255 130) color(255 0 255) iconsprite("editor/new/point_nav_attribute_region.vmt")= point_nav_attribute_region : "A point entity that holds attributes to be applied to regions of nav areas during generation."
+@PointClass wirebox(mins, maxs) base(ColorCoding, WarnInputRequired, Targetname, NavAttributeRegion) color(0 255 130) color(255 0 255) iconsprite("editor/new/point_nav_attribute_region.vmt")= point_nav_attribute_region : "A point entity that holds attributes to be applied to regions of nav areas during generation."
 [
 	mins(vector) : "Mins" : "-32 -32 -8"
 	maxs(vector) : "Maxs" : "32 32 8"
 ]
+//-------------------------------------------------------------------------
+// Elevator
+//-------------------------------------------------------------------------
 
-@SolidClass base(Targetname, Parentname, Origin, RenderFields) = func_elevator :
-	"A brush entity that moves vertically."
+@PointClass base(ColorCoding, Angles, Parentname, Targetname) iconsprite("editor/new/info_elevator_floor.vmt") = info_elevator_floor : "Elevator floor height target."
 [
-	top(vecline) : "Top floor position"
-	bottom(vecline) : "Bottom floor position"
+	Readme(string) Readonly		: "- - - - - - - - - README - - - - - - - - -"	: " "	: "The center of this entity must lie flush with the floor you walk upon. The 'Floor Top' and 'Floor Bottom' values of Func_Elevator must also point to the same HEIGHT. Not the exact same spot, only height. "
 
-	speed(integer) : "Speed" : 100 : "The speed that the elevator moves, in inches per second."
-	acceleration(integer) : "Acceleration" : 100 : "The acceleration at which the elevator approaches its target speed, in inches per second per second."
-	blockdamage(float) : "Block Damage" : 0 : "The amount of damage to do to any entity that blocks the elevator, per frame."
-	startsound(sound) : "Sound played when the elevator starts moving."
-	stopsound(sound) : "Sound played when the elevator stops moving."
-	disablesound(sound) : "Sound played when the elevator is disabled."
+	output OnReachedFloor(void)	: "Fired when an elevator reaches this floor."
+]
+
+@SolidClass base(Parentname, Targetname , RenderFields) = func_elevator : "A brush entity that moves vertically. Survivor bots will gather on it IF the navmesh is working fine. So this can be used outside of elevators as well, if need be."
+[
+	Readme(string) Readonly			: "- - - - - - - - - README - - - - - - - - -"	: " "	: "Func_Elevators only work if the navmesh is working perfectly fine. Add a Func_Ladder temporarily until the Nav_Analyze command no longer throws errors. THEN delete the ladder and begin navmeshing elevators. Also, Bots will automatically gather on this, even if it isn't an elevator. Useful for coaxing survivors into position."
+	origin(origin)					: "Position - Elevator Origin"	:		: "Must be on same vertical height as either info_elevator_floor closest to its spawn location."
+	top(vecline)					: "Position - Floor Top"		:		: "Must be on same vertical height as top info_elevator_floor."
+	bottom(vecline)					: "Position - Floor Bottom"		:		: "Must be on same vertical height as bottom info_elevator_floor."
+	speed(integer)					: "Speed"						: 100	: "The speed that the elevator moves, in inches per second."
+	acceleration(integer)			: "Acceleration"				: 100	: "The acceleration at which the elevator approaches its target speed, in inches per second."
+	blockdamage(float)				: "Block Damage"				: 0		: "The amount of damage to do to any entity that blocks the elevator, per frame."
+	startsound(sound)				: "Sound - Start Move"			: 		: "Sound for start and looped movement.              Sound requires loop cues.                                  Elevator.Squeek                                   Elevator.Squeak_Loud                                   Elevator.NoisyMove                                   Elevator.Squeak_Loud_dlc2"
+	stopsound(sound)				: "Sound - Stop Move"			: 		: "Sound for reaching a floor.                                 Elevator.Stop                                                     Elevator.PowerOff                                              Elevator.Stuck"
+	disablesound(sound)				: "Sound - Disable"				: 		: "Sound for 'Disable' input.                                   Elevator.PowerOff                                              Elevator.Stuck"
 
 	// Inputs
-	input MoveToFloor(string) : "Start the elevator moving to the specified floor."
-	input Disable(void) : "Stops the elevator and prevents it from moving again."
-	input SetMaxSpeed(float) : "Set the max speed of the elevator."
-
+	input MoveToFloor(string)		: "Start the elevator moving to the specified floor."
+	input Disable(void)				: "Stops the elevator and prevents it from moving again."
+	input SetMaxSpeed(float)		: "Set the max speed of the elevator."
 	// Outputs
-	output OnReachedTop(string) : "Fired when the brush reaches the top."
-	output OnReachedBottom(string) : "Fired when the brush reaches the bottom."
+	output OnReachedTop(string)		: "Fired when the brush reaches the top."
+	output OnReachedBottom(string)	: "Fired when the brush reaches the bottom."
 ]
 
-@PointClass base(ColorCoding, Parentname, Targetname, Angles) iconsprite("editor/new/info_elevator_floor.vmt") = info_elevator_floor : 
-	"Elevator floor height target."
-[
-	// Outputs
-	output OnReachedFloor(void) : "Fired when an elevator reaches this floor."
-]
+//-------------------------------------------------------------------------
+// Director
+//-------------------------------------------------------------------------
 
 @PointClass base(Targetname) = logic_director_query : "Allows firing of output based on the Director's state"
 [
@@ -7502,7 +7513,7 @@
 
 //removed studiomodel restriction, allowing use of custom models if required.
 //Also removes prop_dynamic base because it has alot of unrelated keyvalues. added required keyvalues instead.
-@PointClass color(0 255 0)base(Targetname, Global, Parentname, Angles, EnableDisable, Shadow, lightingorigin_base) studioprop("") = prop_minigun_l4d1 : "A mounted gun players can +USE"
+@PointClass color(0 255 0)base(Angles, Parentname, Targetname, Global, EnableDisable, Shadow, lightingorigin_base) studioprop("") = prop_minigun_l4d1 : "A mounted gun players can +USE"
 [
 	model(studio) 	: "World model" : "models/w_models/weapons/w_minigun.mdl" : "You can change the model of the minigun via this string. But the sounds may not work."
 
@@ -7529,9 +7540,9 @@
 
 
 //Also removes prop_dynamic base because it has alot of unrelated keyvalues. added required keyvalues instead.
-@PointClass color(0 255 0)base(Targetname, Global, Parentname, Angles, EnableDisable, Shadow, lightingorigin_base) studioprop("") = prop_mounted_machine_gun: "50 caliber mounted gun (+USE)"
+@PointClass color(0 255 0)base(Angles, Parentname, Targetname, Global, EnableDisable, Shadow, lightingorigin_base) studioprop("") = prop_mounted_machine_gun: "50 caliber mounted gun (+USE)"
 [
-	model(studio) readonly: "World model" : "models/w_models/weapons/50cal.mdl" : "You can NOT change the gun model, as the game forces the default 50cal gun model. But the game also complains if the map is compiled without this string existing."
+	model(studio)  Readonly :  "World model" : "models/w_models/weapons/50cal.mdl" : "You can NOT change the gun model, as the game forces the default 50cal gun model. But the game also complains if the map is compiled without this string existing."
 
 	MaxYaw(float)	: "Max yaw"		: "90"	: "Max yaw the gun can be turned. Can only be decreased!"
 	MaxPitch(float)	: "Max pitch"	: "60"	: "Max pitch the gun can be depressed. Can only be decreased!"
@@ -7558,8 +7569,7 @@
 
 ]
 
-// prop_dynamic_base = Modelscale, Parentname, Global, Angles, Studiomodel, BreakableProp, RenderFields, Glow
-@PointClass base(Targetname, Parentname, Global, Angles, prop_health_cabinet_BASE, FadeDistBase) studioprop() sphere(fademindist) sphere(fademaxdist) = prop_health_cabinet : "Health Cabinet. Spawns first aid kits when inside a saferoom navmesh, or when the director deems it useful."
+@PointClass base(Angles, Parentname, Targetname , Global, prop_health_cabinet_BASE, FadeDistBase) studioprop() sphere(fademindist) sphere(fademaxdist) = prop_health_cabinet : "Health Cabinet. Spawns first aid kits when inside a saferoom navmesh, or when the director deems it useful."
 [
 
 	input Skin(integer) : "Changes the model skin to the specified number."
@@ -7583,7 +7593,7 @@
 ]
 
 //Player Start with Helper Model and better model picker and stuffs
-@PointClass base(ColorCoding, Parentname, Targetname, Angles) color(255 100 100) studio() = info_survivor_position : "A point where survivors are placed on map spawn, or when escaping the finale"
+@PointClass base(ColorCoding, Angles, Parentname, Targetname) color(255 100 100) studio() = info_survivor_position : "A point where survivors are placed on map spawn, or when escaping the finale"
 [
 //	SurvivorName(string) : "Survivor Name" : "" : "Force this survivor to use this position (Zoey, Louis, etc.)"
 	SurvivorIntroSequence(string) : "Survivor Intro Sequence" : "" : "Sequence to play when the intro starts \n Tip: Use the 'Model' tab above to look at sequences right in hammer!"
@@ -7669,7 +7679,7 @@
 	input SetViewControl(string) : "If a survivor is assigned to this position, set his view to a point_viewcontrol"
 ]
 
-@PointClass base(Targetname, Angles) studio() = info_l4d1_survivor_spawn : "Spawn a L4D1 survivor"
+@PointClass base(Angles, Targetname) studio() = info_l4d1_survivor_spawn : "Spawn a L4D1 survivor"
 [
 	model(choices) : "Helper Model" : "models/survivors/survivor_namvet.mdl" : "Visual aid, does not actually decide who spawns here." =
 	[
@@ -7689,18 +7699,30 @@
 	input SpawnSurvivor(void) : "Spawn the survivor"
 ]
 
-@PointClass base(Targetname, PlayerClass, Angles) studio("models/survivors/survivor_coach.mdl") = info_survivor_rescue : "Survivor rescue point"
+@PointClass base(Angles, Targetname, PlayerClass) studio() = info_survivor_rescue : "Survivor rescue point"
 [
-	rescueEyePos(vecline) : "Eye position of survivors waiting for rescue"
-	model(studio) : "World model" : "models/editor/playerstart.mdl"
+	rescueEyePos(vecline)	: "Eye position of survivors"	:	""										: "Rescuing a player is done by establishing line of sight, rather than simply opening the door. If the info_survivor_rescue entity is not immediately behind the door, LOS will not be established, so you would need to move further into the closet and turn around. Moving this closer to the door would establish line of sight and rescue them from wherever they are."
+	model(choices)			: "Helper Model"				: "models/survivors/survivor_producer.mdl"	: "Visual aid for aligning intro animations. Play the 'Idle_Rescue' animation to align with doors or such." =
+	[
+		"models/survivors/survivor_coach.mdl" 			: "Coach"
+		"models/survivors/survivor_mechanic.mdl" 		: "Ellis"
+		"models/survivors/survivor_gambler.mdl" 		: "Nick"
+		"models/survivors/survivor_producer.mdl" 		: "Rochelle"
+		"models/survivors/survivor_namvet.mdl" 			: "Bill"
+		"models/survivors/survivor_biker.mdl" 			: "Francis"
+		"models/survivors/survivor_manager.mdl" 		: "Louis"
+		"models/survivors/survivor_teenangst.mdl" 		: "Zoey"
+	]
+		input Rescue(void) : "Rescue dead players if available."
+
 ]
 
 //trigger_finale uses hamradio
-@PointClass base(Targetname, Angles, EnableDisable) studioprop() = trigger_finale : "Finale Trigger"
+@PointClass base(Angles, Targetname, EnableDisable) studioprop() = trigger_finale : "Finale Trigger"
 [
 	model(studio) : "World model" : "models/props/terror/hamradio.mdl"
 
-	disableshadows(choices) : "Disable Shadows" : 0 : "Used to disable dynamic shadows on this entity." =
+	disableshadows(choices) : "Disable Shadows" : 1 : "Used to disable dynamic shadows on this entity." =
 	[
 		0 : "No"
 		1 : "Yes"
@@ -7748,7 +7770,7 @@
 	output EscapeVehicleLeaving(void) : "Fired when the escape vehicle starts to leave."
 ]
 
-@PointClass color(255 0 0) base(obsolete, Targetname, Angles) iconsprite("editor/obsolete.vmt")= trigger_standoff :
+@PointClass color(255 0 0) base(obsolete, Angles, Targetname) iconsprite("editor/obsolete.vmt")= trigger_standoff :
 	"use 'trigger_finale'"
 [
 	obsolete(string) readonly : "use trigger_finale" : : " "
@@ -7784,7 +7806,7 @@
 ]
 
 //info_zombie_spawn with helper model
-@PointClass base(Targetname, Parentname, Angles) studio() = info_zombie_spawn :
+@PointClass base(Angles, Parentname, Targetname) studio() = info_zombie_spawn :
 	"An entity used to spawn a zombie"
 [
 	model(studio) : "Helper Model" : "models/infected/common_male_formal.mdl" : "ONLY for visual aid."
@@ -7811,7 +7833,7 @@
 	output OnSpawnTank(void) : "Fired when the spawner creates a Tank."
 ]
 
-@PointClass base(Targetname, Parentname, Angles, EnableDisable) = info_zombie_border :
+@PointClass base(Angles, Parentname, Targetname, EnableDisable) = info_zombie_border :
 	"No zombies will spawn behind this entity."
 [
 
@@ -7827,13 +7849,13 @@
 //--------------------------------------------------------------------------------------------------------
 // Weapons
 
-@BaseClass color(0 0 200) base(Targetname, Angles, lightingorigin_base) = Weapon
+@BaseClass color(0 0 200) base(Angles, Targetname, lightingorigin_base) = Weapon
 [
 	output OnPlayerPickup(void) : "Fires when the player picks up this weapon"
 ]
 
 //weapon_spawn_single with better listing of keyvalues. such as distinguishing skin and weaponskin.
-@BaseClass color(0 255 0) base(Targetname, Global, Parentname, Angles, Studiomodel, lightingorigin_base) = WeaponSpawnSingle
+@BaseClass color(0 255 0) base(Angles, Parentname, Targetname, Global, Studiomodel, lightingorigin_base) = WeaponSpawnSingle
 [
 	weaponskin(integer) : "Weapon Skin (Viewmodel)" 		: -1	: "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
 	skin(integer) 		: "Skin        (Worldmodel)"		: 0		: "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
@@ -7858,7 +7880,7 @@
 	]
 ]
 
-@BaseClass color(0 0 200) base(Targetname, Global, Parentname, Angles, Studiomodel, lightingorigin_base) = WeaponSpawn
+@BaseClass color(0 0 200) base(Angles, Parentname, Targetname, Global, Studiomodel, lightingorigin_base) = WeaponSpawn
 [
 	count(integer) 		: "Count" 							: 5 : "How many weapons this spawnpoint gives before disappearing. Check the 'Infinite Items' Flag for having unlimited drops."
 	skin(integer) 		: "Skin        (Worldmodel)"	: 0 : "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
@@ -7884,7 +7906,7 @@
 	]
 ]
 //CARRIABLES 
- @BaseClass color(200 200 0) base(Targetname, Angles, lightingorigin_base) = WeaponSpawnCarry
+ @BaseClass color(200 200 0) base(Angles, Targetname, lightingorigin_base) = WeaponSpawnCarry
 [
 	skin(integer) 		: "Skin        (Worldmodel)" : 0 : "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
 	weaponskin(integer) : "Weapon Skin (Viewmodel)" : -1 : "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
@@ -7951,7 +7973,7 @@
 // Left4Dead Guns -----------
 
 //@PointClass base(Targetname,Angles) = weapon_item_spawn
-@PointClass base(Targetname,Angles, lightingorigin_base) studioprop() = weapon_item_spawn
+@PointClass base(Angles, Targetname, lightingorigin_base) studioprop() = weapon_item_spawn
 [
 	weaponskin(integer) : "Weapon Skin" : -1 : "Some weapons have multiple versions of their textures, called skins. Set this to a number other than -1 to make the given weapon use that skin instead of the default."
 	glowrange(float) : "Glow Range" : 0 : "Set a custom glow range for this spawner. 0 means use the default range."
@@ -8004,7 +8026,7 @@
 ]
 
 //Upgrade_spawn with helper model
-@PointClass base(Targetname, Angles, lightingorigin_base)studioprop() = upgrade_spawn
+@PointClass base(Angles, Targetname, lightingorigin_base)studioprop() = upgrade_spawn
 [
 	disableshadows(choices) : "Disable Shadows" : 1 : "Used to disable dynamic shadows on this entity. Disabled by default, because often times shadows of gun on tables are found on the floor. Which looks weird" =
 	[
@@ -8029,17 +8051,17 @@
 	]	
 ]
 
-@PointClass base(Targetname,Angles, lightingorigin_base) studioprop("models/props/terror/exploding_ammo.mdl") = upgrade_ammo_explosive
+@PointClass base(Angles, Targetname, lightingorigin_base) studioprop("models/props/terror/exploding_ammo.mdl") = upgrade_ammo_explosive
 [
 	count(integer) : "Count" : 4 : "Max number of upgrades given before disappearing."
 ]
 
-@PointClass base(Targetname,Angles, lightingorigin_base) studioprop("models/props/terror/incendiary_ammo.mdl") = upgrade_ammo_incendiary
+@PointClass base(Angles, Targetname, lightingorigin_base) studioprop("models/props/terror/incendiary_ammo.mdl") = upgrade_ammo_incendiary
 [
 	count(integer) : "Count" : 4 : "Max number of upgrades given before disappearing."
 ]
 
-@PointClass base(Targetname,Angles, lightingorigin_base) studioprop("models/w_models/Weapons/w_laser_sights.mdl") = upgrade_laser_sight []
+@PointClass base(Angles, Targetname, lightingorigin_base) studioprop("models/w_models/Weapons/w_laser_sights.mdl") = upgrade_laser_sight []
 
 
 @PointClass color(0 255 0) base(WeaponSpawn) studioprop("models/w_models/Weapons/w_pistol_b.mdl") 						= weapon_pistol_spawn : "Pistols" []
@@ -8079,7 +8101,7 @@
 //Useful Melee Spawner
 //Had to remove all bases and manually add keyvalues required because of the model choice browser.
 
-@PointClass color(0 255 0) base(Targetname, Global, Parentname, Angles, lightingorigin_base) studioprop() = weapon_melee_spawn : "Melee Weapon"
+@PointClass color(0 255 0) base(Angles, Parentname, Targetname, Global, lightingorigin_base) studioprop() = weapon_melee_spawn : "Melee Weapon"
 [
 
 	melee_weapon(string) : "Melee Weapon" : "any" : "Options: 'Any' or a comma-delimited string of melee weapon script names. Leave blank for none.                              Valid names are: Golfclub, Fireaxe, Frying_pan, Machete, Baseball_bat, Crowbar, Cricket_bat, Tonfa, Katana, Electric_guitar, Knife, Pitchfork, Shovel - Or the weapon script name of a custom melee weapon."
@@ -8173,7 +8195,7 @@
 ]
 
 //Weapon_Spawn with helper model picker
-@PointClass color(255 255 0) base(Targetname, Global, Parentname, Angles, lightingorigin_base) studioprop() = weapon_spawn : "Configurable Weapon Spawner"
+@PointClass color(255 255 0) base(Angles, Parentname, Targetname, Global, lightingorigin_base) studioprop() = weapon_spawn : "Configurable Weapon Spawner"
 [	
 	weapon_selection(choices) : "Selection" : "any_primary" : "Spawn the selected weapon or weapon category" =
 	[
@@ -8278,7 +8300,7 @@
 
 // Ammo ---------------------
 //weapon_ammo_spawn with model. Removed obsolete keyvalues added by "weaponspawn" base.
-@PointClass color(0 255 0) base(Targetname, Global, Parentname, Angles, Studiomodel, lightingorigin_base) studioprop() = weapon_ammo_spawn : "Ammo Spawn Location" 
+@PointClass color(0 255 0) base(Angles, Parentname, Targetname, Global, Studiomodel, lightingorigin_base) studioprop() = weapon_ammo_spawn : "Ammo Spawn Location" 
 [
 	disableshadows(choices) : "Disable Shadows" : 1 : "Used to disable dynamic shadows on this entity. Disabled by default, because often times shadows of gun on tables are found on the floor. Which looks weird" =
 	[
@@ -8297,7 +8319,7 @@
 ]
 // Weapon Population --------
 //map parameter sprites
-@PointClass base(Targetname,Angles) iconsprite("editor/new/info_map_parameters.vmt")= info_map_parameters :
+@PointClass base(Angles, Targetname) iconsprite("editor/new/info_map_parameters.vmt")= info_map_parameters :
 	"L4D-specific map parameters."
 [
 	AmmoDensity(float) : "Ammo pile density" : "6.48" : "Ammo pile density per sq 100 yards"
@@ -8323,7 +8345,7 @@
 	
 	input UpdateCvars(void) : "Stuff values from this entity into cvars for tweaking"
 ]
-@PointClass base(Targetname,Angles) iconsprite("editor/new/info_map_parameters_versus.vmt")= info_map_parameters_versus :
+@PointClass base(Angles, Targetname) iconsprite("editor/new/info_map_parameters_versus.vmt")= info_map_parameters_versus :
 	"L4D-specific map parameters for versus games."
 [
 	AmmoDensity(float) : "Ammo pile density" : "6.48" : "Ammo pile density per sq 100 yards"
@@ -8350,7 +8372,7 @@
 	input UpdateCvars(void) : "Stuff values from this entity into cvars for tweaking"
 ]
 
-@PointClass base(Targetname,Angles) iconsprite("editor/info_gamemode.vmt") = info_gamemode :
+@PointClass base(Angles, Targetname) iconsprite("editor/info_gamemode.vmt") = info_gamemode :
 	"Game mode trigger."
 [
 	output OnCoop(void) : "Fired when the map spawns in coop games."
@@ -8369,7 +8391,7 @@
 ]
 
 // Beam spotlight ---------------------
-@PointClass base(Targetname, Parentname, Angles, RenderFields) studio("models/editor/cone_helper_white_new.mdl") = beam_spotlight : 
+@PointClass base(Angles, Parentname, Targetname, RenderFields) studio("models/editor/cone_helper_white_new.mdl") = beam_spotlight : 
 	"An entity to draw a spotlight. Will draw a beam when the player views it side on, and a halo when it's facing towards the player. "+
 	"Unless the 'No Dynamic Light' spawnflag is checked, it will also create a dynamic light wherever the end of the spotlight rests." +
 	"This spotlight is entirely client side, it is not sync'd across clients."
@@ -8421,7 +8443,7 @@
 	input Disable(void) : "Stop attracting infected."
 ]
 
-@SolidClass base(Targetname, Global, Parentname, RenderFields, Inputfilter, EnableDisable, Shadow) = func_playerinfected_clip : 
+@SolidClass base(Parentname, Targetname, Global, RenderFields, Inputfilter, EnableDisable, Shadow) = func_playerinfected_clip : 
 	"Simple Clip brush that blocks player infected movement." 
 [
 	spawnflags(flags) =
@@ -8486,7 +8508,7 @@
 
 
 //commentary_zombie_spawner with helper model
-@PointClass base(Targetname, Parentname, Angles) studio() = commentary_zombie_spawner :
+@PointClass base(Angles, Parentname, Targetname) studio() = commentary_zombie_spawner :
 	"Zombie Manual Spawning Point"
 [
 	model(studio) : "Helper Model" : "models/infected/hunter.mdl" : "ONLY for visual aid."
@@ -8504,13 +8526,6 @@
 	
 	// Outputs
 	output OnOuttroStatsDone(void) : "Fired when the stats having finished rolling or the user cancels out."
-]
-
-
-
-@SolidClass base(Targetname, Parentname) = func_nav_connection_blocker : 
-	"A brush entity that prevents navigation mesh (on creation) connections to be made through its volume."
-[
 ]
 
 //env_player_blocker box size changes
@@ -8581,7 +8596,7 @@
 ]
 
 
-@SolidClass base(Targetname, Parentname, Origin, RenderFields,DamageFilter) = func_button_timed: 
+@SolidClass base(Parentname, Targetname , Origin, RenderFields,DamageFilter) = func_button_timed: 
 	"An entity that takes time to use."
 [
 	use_time(integer) : "Use Time" : 5 : ""
@@ -8624,7 +8639,7 @@
 ]
 
 
-@PointClass base(Targetname, Angles, Studiomodel) studioprop() sphere(fademindist) sphere(fademaxdist) = prop_fuel_barrel :
+@PointClass base(Angles, Targetname, Studiomodel) studioprop() sphere(fademindist) sphere(fademaxdist) = prop_fuel_barrel :
 	"A physics prop that acts like a barrel of fuel when shot"
 [
 
@@ -8686,7 +8701,7 @@
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles, EnableDisable) studio("models/editor/cone_helper_new.mdl") = env_weaponfire : 
+@PointClass base(Angles, Parentname, Targetname, EnableDisable) studio("models/editor/cone_helper_new.mdl") = env_weaponfire : 
 	"Weapon fire"
 [
 	TargetArc(float) : "Target Arc" : "40" : "The arc that the entity will seach for targets (in degrees)"
@@ -8716,7 +8731,7 @@
 
 ]
 
-@PointClass base(Targetname, Angles) studio("models/editor/cone_helper_new.mdl") = env_rock_launcher : 
+@PointClass base(Angles, Targetname) studio("models/editor/cone_helper_new.mdl") = env_rock_launcher : 
 	"Rock launcher"
 [
 	RockTargetName(target_destination) : "Target Name" : : "The name of the entity to throw the rock at."
@@ -8758,7 +8773,7 @@
 	output OnUseFinished(void) : "Fired when a player use is complete."	
 ]
 
-@PointClass base(Targetname, Parentname, Angles, Studiomodel) studioprop() = scripted_item_drop : 
+@PointClass base(Angles, Parentname, Targetname, Studiomodel) studioprop() = scripted_item_drop : 
 	"An item with basic physics that detects player touch."
 [
 ]
@@ -8818,7 +8833,7 @@
 @PointClass base(BasePropPhysics, RenderFields) studioprop() = prop_sphere : "Creates a perfect sphere."
 [
 ]
-@PointClass base(Targetname, Parentname, Angles) studioprop() = grenade_launcher_projectile : "Grenade projectile model, with smoke. "
+@PointClass base(Angles, Parentname, Targetname) studioprop() = grenade_launcher_projectile : "Grenade projectile model, with smoke. "
 [
 ]
 @PointClass base(Targetname) size(-8 -8 -8, 8 8 8) = point_surroundtest
@@ -8829,7 +8844,7 @@
 	output On4Speakers(void)	: "Fired if player is using 4 speakers."
 	output On51Speakers(void)	: "Fired if player is using 5.1 speakers."
 ]
-@PointClass base(Targetname, Parentname, Angles) size(-8 -8 -8, 8 8 8) = env_dusttrail : 
+@PointClass base(Angles, Parentname, Targetname) size(-8 -8 -8, 8 8 8) = env_dusttrail : 
 	"An entity that emits dust 'trails' upon spawning. Unfinished and lacks enabling/disabling functionality. Must be child of something that moves to create a trail."
 [
 	opacity(float) : "Opacity" : 255 : "The opacity of the dust trails."
@@ -8859,7 +8874,7 @@
 		3 : "Core Effect"
 	]
 ]
-@PointClass base(Targetname, Parentname) size(-16 -16 -16, 16 16 16) = env_funnel : 
+@PointClass base(Parentname, Targetname ) size(-16 -16 -16, 16 16 16) = env_funnel : 
 	"HL1 Legacy: Large Portal Funnel. It creates many sprites which move toward a point (or from a point). This entity must be activated with the Use input. After it's Used, it is deleted from the map." 
 [
 	spawnflags(flags) =
@@ -8867,7 +8882,7 @@
 		1: "Reverse" : 0
 	]
 ]
-@PointClass base(Targetname, Parentname, EnableDisable) = env_gunfire : "Gunfire Effect, probably not coded properly in l4d2. Doesn't damage."
+@PointClass base(Parentname, Targetname , EnableDisable) = env_gunfire : "Gunfire Effect, probably not coded properly in l4d2. Doesn't damage."
 [
 	target(target_destination) : "Target" : "" : "Shoot at this target. REMEMBER - this is an effect only! It does not do damage!"
 
@@ -8911,7 +8926,7 @@
 		"AR2TRACER" : "AR2"
 	]
 ]
-@PointClass base(Targetname, Parentname) size(-8 -8 -8, 8 8 8) = env_tracer : 
+@PointClass base(Parentname, Targetname ) size(-8 -8 -8, 8 8 8) = env_tracer : 
 	"An entity that fires a thin tracer between itself and a target, with a specified delay. The tracer does not follow or update the target. The tracer always fires at its original position, even if the target is killed."
 [
 	target(target_destination) : "Target" : : "The target to fire the tracer at. Must be 256 or more units away from the env_tracer."
@@ -8971,64 +8986,62 @@
 	[
 		1: "Use Only - If NOT set, this will automatically give weapons to anyone who joins multiplayer servers with this entity" : 1
 	]
-	hlpr(string) 							: "Help Comment" 				: "Readme"	: "To spawn weapons, you must turn smart edit OFF and manually add keys for every weapon you want, with the value being your desired weapon amount.                    Example, Key Name `weapon_pistol`, Value `2` gives you two pistols."
-//	weapon_pistol(float) 					: "Pistol"         : "1"
-//	weapon_adrenaline(float) 				: "Adrenaline"       : "None"
-//	weapon_autoshotgun(float) 				: "Autoshotgun"       : "None"
-//	weapon_chainsaw(float) 					: "Chainsaw"        : "None"
-//	weapon_cola_bottles(float) 				: "Cola Bottles"      : "None"
-//	weapon_defibrillator(float) 			: "Defibrillator"      : "None"
-//	weapon_fireworkcrate(float) 			: "Fireworkcrate"      : "None"
-//	weapon_first_aid_kit(float) 			: "First Aid Kit"      : "None"
-//	weapon_gascan(float) 					: "Gascan"         : "None"
-//	weapon_gnome(float) 					: "Gnome"          : "None"
-//	weapon_grenade_launcher(float) 			: "Grenade Launcher"    : "None"
-//	weapon_hunting_rifle(float) 			: "Hunting Rifle"      : "None"
-//	weapon_melee(float) 					: "Melee"          : "None"
-//	weapon_molotov(float) 					: "Molotov"         : "None"
-//	weapon_oxygentank(float) 				: "Oxygentank"       : "None"
-//	weapon_pain_pills(float) 				: "Pain Pills"       : "None"
-//	weapon_pipe_bomb(float) 				: "Pipe Bomb"        : "None"
-//	weapon_pistol_magnum(float) 			: "Pistol Magnum"      : "None"
-//	weapon_propanetank(float) 				: "Propanetank"       : "None"
-//	weapon_pumpshotgun(float) 				: "Pumpshotgun"       : "None"
-//	weapon_rifle(float) 					: "Rifle"          : "None"
-//	weapon_rifle_ak47(float) 				: "Rifle Ak47"       : "None"
-//	weapon_rifle_desert(float) 				: "Rifle Desert"      : "None"
-//	weapon_rifle_m60(float) 				: "Rifle M60"        : "None"
-//	weapon_rifle_sg552(float) 				: "Rifle Sg552"       : "None"
-//	weapon_shotgun_chrome(float) 			: "Shotgun Chrome"     : "None"
-//	weapon_shotgun_spas(float) 				: "Shotgun Spas"      : "None"
-//	weapon_smg(float) 						: "Smg"           : "None"
-//	weapon_smg_mp5(float) 					: "Smg Mp5"         : "None"
-//	weapon_smg_silenced(float) 				: "Smg Silenced"      : "None"
-//	weapon_sniper_awp(float) 				: "Sniper Awp"       : "None"
-//	weapon_sniper_military(float) 			: "Sniper Military"     : "None"
-//	weapon_sniper_scout(float) 				: "Sniper Scout"      : "None"
-//	weapon_upgradepack_explosive(float) 	: "Upgradepack Explosive"  : "None"
+	hlpr(string) 							: "Help Comment" 			: "Readme"	: "To spawn weapons, you must turn smart edit OFF and manually add keys for every weapon you want, with the value being your desired weapon amount.                    Example, Key Name `weapon_pistol`, Value `2` gives you two pistols."
+//	weapon_pistol(float) 					: "Pistol"					: "1"
+//	weapon_adrenaline(float) 				: "Adrenaline"				: "None"
+//	weapon_autoshotgun(float) 				: "Autoshotgun"				: "None"
+//	weapon_chainsaw(float) 					: "Chainsaw"				: "None"
+//	weapon_cola_bottles(float) 				: "Cola Bottles"			: "None"
+//	weapon_defibrillator(float) 			: "Defibrillator"			: "None"
+//	weapon_fireworkcrate(float) 			: "Fireworkcrate"			: "None"
+//	weapon_first_aid_kit(float) 			: "First Aid Kit"			: "None"
+//	weapon_gascan(float) 					: "Gascan"					: "None"
+//	weapon_gnome(float) 					: "Gnome"					: "None"
+//	weapon_grenade_launcher(float) 			: "Grenade Launcher"		: "None"
+//	weapon_hunting_rifle(float) 			: "Hunting Rifle"			: "None"
+//	weapon_melee(float) 					: "Melee"					: "None"
+//	weapon_molotov(float) 					: "Molotov"					: "None"
+//	weapon_oxygentank(float) 				: "Oxygentank"				: "None"
+//	weapon_pain_pills(float) 				: "Pain Pills"				: "None"
+//	weapon_pipe_bomb(float) 				: "Pipe Bomb"				: "None"
+//	weapon_pistol_magnum(float) 			: "Pistol Magnum"			: "None"
+//	weapon_propanetank(float) 				: "Propanetank"				: "None"
+//	weapon_pumpshotgun(float) 				: "Pumpshotgun"				: "None"
+//	weapon_rifle(float) 					: "Rifle"					: "None"
+//	weapon_rifle_ak47(float) 				: "Rifle Ak47"				: "None"
+//	weapon_rifle_desert(float) 				: "Rifle Desert"			: "None"
+//	weapon_rifle_m60(float) 				: "Rifle M60"				: "None"
+//	weapon_rifle_sg552(float) 				: "Rifle Sg552"				: "None"
+//	weapon_shotgun_chrome(float) 			: "Shotgun Chrome"			: "None"
+//	weapon_shotgun_spas(float) 				: "Shotgun Spas"			: "None"
+//	weapon_smg(float) 						: "Smg"						: "None"
+//	weapon_smg_mp5(float) 					: "Smg Mp5"					: "None"
+//	weapon_smg_silenced(float) 				: "Smg Silenced"			: "None"
+//	weapon_sniper_awp(float) 				: "Sniper Awp"				: "None"
+//	weapon_sniper_military(float) 			: "Sniper Military"			: "None"
+//	weapon_sniper_scout(float) 				: "Sniper Scout"			: "None"
+//	weapon_upgradepack_explosive(float) 	: "Upgradepack Explosive"	: "None"
 //	weapon_upgradepack_incendiary(float)	: "Upgradepack Incendiary"	: "None"
 //	weapon_vomitjar(float) 					: "Vomitjar"				: "None"
-
-
 
 ]
 
 
-@PointClass base(Targetname, Parentname, Angles, Origin, Classname, LagCompensate) size(-8 -8 -8, 8 8 8) = env_rockettrail : "The flaming trail of the rpg_missile."
+@PointClass base(Angles, Parentname, Targetname, Origin, Classname, LagCompensate) size(-8 -8 -8, 8 8 8) = env_rockettrail : "The flaming trail of the rpg_missile."
 [
 
 ]
 
-//	@PointClass base(Targetname, Parentname, Origin, Angles, Classname, LagCompensate) size(-8 -8 -8, 8 8 8) = env_fire_trail : "The trail of fire created on a destroyed npc_helicopter. MISSING PARTICLE"
+//	@PointClass base(Angles, Parentname, Targetname, Classname, Origin, LagCompensate) size(-8 -8 -8, 8 8 8) = env_fire_trail : "The trail of fire created on a destroyed npc_helicopter. MISSING PARTICLE"
 //	[
 //	
 //	]
 
-//	@PointClass base(Targetname, Parentname, Angles) studioprop("models/w_models/weapons/w_he_grenade.mdl") = grenade_launcher_projectile : "Grenade projectile model, with smoke. "
+//	@PointClass base(Angles, Parentname, Targetname) studioprop("models/w_models/weapons/w_he_grenade.mdl") = grenade_launcher_projectile : "Grenade projectile model, with smoke. "
 //	[
 //	]
 
-//	@PointClass base(Targetname, Parentname, EnableDisable) = env_sporeexplosion : "Bugbait Spore Effect. Uses"
+//	@PointClass base(Parentname, Targetname , EnableDisable) = env_sporeexplosion : "Bugbait Spore Effect. Uses"
 //	[
 //		spawnrate(float) : "Spawn Rate (as percentage)" : "25" : "How dense the spore effect is"
 //	]
@@ -9141,7 +9154,7 @@
 ]
 
 // From HL2. Exists in L4D2 as well though. I needed it for a test. so, here ya go.
-@PointClass base(Targetname,Angles) = phys_keepupright : "A controller that tries to keep an entity facing a particular direction."
+@PointClass base(Angles, Targetname) = phys_keepupright : "A controller that tries to keep an entity facing a particular direction."
 [
 	spawnflags(flags) =
 	[
@@ -9159,7 +9172,7 @@
 
 
 // ----------------------------------------------------------------------------------------
-// FGD for the ++ compiler suite (vbsp++, vvis++, vrad++.)
+// FGD for the Tools++ compiler suite (vbsp++, vvis++, vrad++.)
 // No idea if they work in l4d2. But i merged its fgd with this.
 //-------------------------------------------------------------------------
 // I'm adding all of this to "light_projected", as that is the only entity making use of this, and this base on its own exist in hammer now but does nothing on its own.
@@ -9187,8 +9200,8 @@
 ]
 
 // I had addempted to add a camera frustum to show the rectangular bounds of the image. But the frustum orientation and scale was both wrong. So, we just use lightcone...
-//@PointClass base(Targetname, Angles, Light) lightprop("models/editor/spot.mdl")  frustum(_cone,_cone,_distance,_light,-270 ) sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_projected :
-@PointClass base(Targetname, Angles, Light) lightprop("models/editor/light_projected.mdl") lightcone() sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_projected :
+//@PointClass base(Angles, Targetname, Light) lightprop("models/editor/spot.mdl")  frustum(_cone,_cone,_distance,_light,-270 ) sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_projected :
+@PointClass base(Angles, Targetname, Light) lightprop("models/editor/light_projected.mdl") lightcone() sphere(_fifty_percent_distance) sphere(_zero_percent_distance) = light_projected :
 	"(tools++) An invisible and directional spotlight that projects a texture, similar to env_projectedtexture but it's baked into the lightmaps. May need tiny lightmap scale for it to work."
 [
 	texturename(material)				:	"Texture Name"					:	"effects/flashlight001" : "Texture to project. Scale is defined by the outer angle value of whatever it hits. Projected texture fills the cone's full bounds on impact, not just the circular area. Basically, imagine there's a square with the circle in it. THAT is the image scale."
@@ -9202,6 +9215,7 @@
 
 	spawnflags(Flags) =				[ 1 : "Initially dark" : 0 ]
 ]
+
 //-------------------------------------------------------------------------
 // Tools++ end
 //-------------------------------------------------------------------------
